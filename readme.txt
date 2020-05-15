@@ -4,7 +4,7 @@ Donate link: https://www.seohnzz.com
 Tags: Baidu, URL, 百度, 百度站长平台, SEO, 提交链接, 百度推送, 百度搜索推送, 百度搜索, SEO优化, 熊掌号, 熊掌id, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.0.1
+Stable tag: 0.0.2
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 

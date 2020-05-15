@@ -1,0 +1,462 @@
+<?php
+
+if(isset($_POST['data'])){    	   				    		  		 	
+    $pay = baiduseo_paymoney();							      			  		
+	$data = json_decode($_POST['data'],true);     		  			      				 	
+	if(isset($data['BaiduSEO'])){      	 			     	   	  	
+		switch($data['BaiduSEO']){    		 		 		    		   	  
+			case 1://seo首页 
+				if(isset($data['close'])){    				 	 	    	 		 		 
+					$seo = json_encode(['istrue'=>1,'keywords'=>$data['keywords'],'description'=>$data['description']]);     		  	       	 	  	 
+				}else{    				 	      	     		
+					$seo = json_encode(['istrue'=>0,'keywords'=>$data['keywords'],'description'=>$data['description']]);       		       					 		
+				}    	 			 		      	 		  
+				$seo_init = get_option('seo_init');
+	            if($seo_init){
+	            	update_option('seo_init',$seo);
+	            }else{
+	            	add_option('seo_init',$seo);
+            	}   				  	       	   	
+				echo json_encode(['msg'=>1]);exit;       	 		     	   			 
+				break;    			 				     	  	 	 
+			case 2://熊掌号&站长保存 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				if(isset($data['close'])){    				  		      					 
+					 $seo_baidu_xzh =[     		         	      	
+		                'appid'=>$data['appid'],     	  		      						 	
+		                'token'=>$data['token'],    	   				     	 	  		
+		                'zz_url'=>$data['zz_url'],     	 		           		  
+		                'auto'=>1,      		 	 	     	 		  	
+		                'tokens'=>$data['tokens'],    		   		     			    	
+		                'js_zd'=>$data['js_zd'],    	    		     	  		  	
+		            ];     	 	  		     	     	
+				}else{    	  	 			    				 		 
+					 $seo_baidu_xzh =[    	 		  		    			    	
+		                'appid'=>$data['appid'],    	     	      		 	 	 
+		                'token'=>$data['token'],     			 	         	 	  
+		                'zz_url'=>$data['zz_url'],     	 			      	   	  	
+		                'auto'=>0,    	 					       		  	 
+		                'tokens'=>$data['tokens'],    			  		        				 
+		                'js_zd'=>$data['js_zd'],    			  			    	   		 	
+		            ];     	  		      	  	   	
+				}     	 				     	   				
+				$baidu = get_option('seo_baidu_xzh');
+	
+	            if($baidu){
+	              update_option('seo_baidu_xzh',json_encode($seo_baidu_xzh));
+	            }else{
+	              add_option('seo_baidu_xzh',json_encode($seo_baidu_xzh));
+	            }  			   	       				  
+                echo json_encode(['msg'=>1]);exit;      	    	      			 	 
+				break;     				 	       		 	  
+			case 3: 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$urls = explode("\n",$data['url_zhou']);    		    	       				  
+				baiduseo_bdzhouts($urls);exit;    	 						    	   		  
+				break;    	 		 	       				   
+			case 4: 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$urls = explode("\n",$data['url_zhan']);     			 	       		 				
+				baiduseo_bdzzts($urls);exit;    			 	     	 	 				
+				break;     		    	     		 		  
+			case 5: 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$sitemap = get_option('seo_baidu_sitemap');
+				if(isset($data['close'])){      		   	      	 	   
+				
+					
+		            $seo_baidu_sitemap['site_auto'] = 1;
+		           	 	  	      		 	 	 	
+				}else{    		  				    		  	   
+		            $seo_baidu_sitemap['site_auto'] = 0;
+		            		 	     	 			 	 
+				}     
+		        if($sitemap){
+		            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
+		        }else{
+		            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
+		        }
+		        var_dump(baiduseo_sitemapsc());exit;     		 	      	  	    
+				break;    						 	       			  
+			case 6: 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				if(isset($data['close'])){     	 	 			    	  	  	 
+					$url =get_option('siteurl').'/robots.txt';    	     		    	 	 	  	
+	                $robot = [        				     		 	  	
+	                    'robot'=>$data['robot'],     			   	     							
+	                    'time'=>date('Y/m/d H:i',time()),    	 	 			       			 	 
+	                    'url'=>$url,      	   	     			 		 	
+	                    'robot_auto'=>1    	     		       	 	  
+	                ];         	 	      	 	  	
+	                 file_put_contents('../robots.txt',$data['robot']); 		 				      			 	 	
+				}else{      				       	  		  
+					$robot = [    	 	  			    			  	  
+	                    'robot'=>$data['robot'],    	 	  			    	 		 		 
+	                    'time'=>date('Y/m/d H:i',time()),    	 	    	    		     	
+	                    'robot_auto'=>0        	 	     			 	   
+	                ];     		  		       				 	 
+                    if(file_exists('../robots.txt')){    							      	 			 	
+                       unlink('../robots.txt');     		   	     	 		  	
+                    }    	  	 	 	    	 	  	  
+	                     			  	      						 
+				}    	   			     			 	   
+			    $rootbot = get_option('seo_robots_sc');
+			    if($rootbot){
+	               update_option('seo_robots_sc',json_encode($robot)); 
+	            }else{
+	                add_option('seo_robots_sc',json_encode($robot));
+	            }
+                echo json_encode(['msg'=>1]);exit;    	    		      						 
+				break;      			 	       	 	   
+			case 7: 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				if(isset($data['close'])){     	 	 	      	  		 	 
+					baiduseo_altarticlechange(1);exit;    		    		       	   	
+				}else{      						    			 		 	
+					baiduseo_altarticlechange(0);exit;       			      							 
+				}    		 			 	    		 	 		 
+				break;     		  	        	 				
+			case 8:     	    	     	 		  	 
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				}    	   			    	 	 	 	 
+				if(isset($data['close'])){     	 				      	    		
+					$url_301 =1;       			 	     	  	 	 
+				}else{     	 		 	     			  	 	
+					$url_301 =0;    	     	       					 
+				}      	    	    			  			
+				if(isset($data['open'])){    	 					     	  		   
+					$url_404=1;
+					 file_put_contents('../404.html','<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>System Error404</title>
+<meta name="robots" content="noindex,nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+        /* Base */
+        body {
+            color: #333;
+            font: 14px Verdana, "Helvetica Neue", helvetica, Arial, "Microsoft YaHei", sans-serif;
+            margin: 0;
+            padding: 0 20px 20px;
+            word-break: break-word;
+        }
+        h1{
+            margin: 10px 0 0;
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 32px;
+        }
+        h2{
+            color: #4288ce;
+            font-weight: 400;
+            padding: 6px 0;
+            margin: 6px 0 0;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+        }
+        h3.subheading {
+            color: #4288ce;
+            margin: 6px 0 0;
+            font-weight: 400;
+        }
+        h3{
+            margin: 12px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        abbr{
+            cursor: help;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+        a{
+            color: #868686;
+            cursor: pointer;
+        }
+        a:hover{
+            text-decoration: underline;
+        }
+        .line-error{
+            background: #f8cbcb;
+        }
+
+        .echo table {
+            width: 100%;
+        }
+
+        .echo pre {
+            padding: 16px;
+            overflow: auto;
+            font-size: 85%;
+            line-height: 1.45;
+            background-color: #f7f7f7;
+            border: 0;
+            border-radius: 3px;
+            font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        .echo pre > pre {
+            padding: 0;
+            margin: 0;
+        }
+        /* Layout */
+        .col-md-3 {
+            width: 25%;
+        }
+        .col-md-9 {
+            width: 75%;
+        }
+        [class^="col-md-"] {
+            float: left;
+        }
+        .clearfix {
+            clear:both;
+        }
+        @media only screen 
+        and (min-device-width : 375px) 
+        and (max-device-width : 667px) { 
+            .col-md-3,
+            .col-md-9 {
+                width: 100%;
+            }
+        }
+        /* Exception Info */
+        .exception {
+            margin-top: 20px;
+        }
+        .exception .message{
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-bottom: 0 none;
+            line-height: 18px;
+            font-size:16px;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+
+        .exception .code{
+            float: left;
+            text-align: center;
+            color: #fff;
+            margin-right: 12px;
+            padding: 16px;
+            border-radius: 4px;
+            background: #999;
+        }
+        .exception .source-code{
+            padding: 6px;
+            border: 1px solid #ddd;
+
+            background: #f9f9f9;
+            overflow-x: auto;
+
+        }
+        .exception .source-code pre{
+            margin: 0;
+        }
+        .exception .source-code pre ol{
+            margin: 0;
+            color: #4288ce;
+            display: inline-block;
+            min-width: 100%;
+            box-sizing: border-box;
+        font-size:14px;
+            font-family: "Century Gothic",Consolas,"Liberation Mono",Courier,Verdana;
+            padding-left: 40px;
+        }
+        .exception .source-code pre li{
+            border-left: 1px solid #ddd;
+            height: 18px;
+            line-height: 18px;
+        }
+        .exception .source-code pre code{
+            color: #333;
+            height: 100%;
+            display: inline-block;
+            border-left: 1px solid #fff;
+        font-size:14px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+        .exception .trace{
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-top: 0 none;
+            line-height: 16px;
+        font-size:14px;
+            font-family: Consolas,"Liberation Mono",Courier,Verdana,"微软雅黑";
+        }
+        .exception .trace ol{
+            margin: 12px;
+        }
+        .exception .trace ol li{
+            padding: 2px 4px;
+        }
+        .exception div:last-child{
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Exception Variables */
+        .exception-var table{
+            width: 100%;
+            margin: 12px 0;
+            box-sizing: border-box;
+            table-layout:fixed;
+            word-wrap:break-word;            
+        }
+        .exception-var table caption{
+            text-align: left;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 6px 0;
+        }
+        .exception-var table caption small{
+            font-weight: 300;
+            display: inline-block;
+            margin-left: 10px;
+            color: #ccc;
+        }
+        .exception-var table tbody{
+            font-size: 13px;
+            font-family: Consolas,"Liberation Mono",Courier,"微软雅黑";
+        }
+        .exception-var table td{
+            padding: 0 6px;
+            vertical-align: top;
+            word-break: break-all;
+        }
+        .exception-var table td:first-child{
+            width: 28%;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .exception-var table td pre{
+            margin: 0;
+        }
+
+        /* Copyright Info */
+        .copyright{
+            margin-top: 24px;
+            padding: 12px 0;
+            border-top: 1px solid #eee;
+        }
+
+        /* SPAN elements with the classes below are added by prettyprint. */
+        pre.prettyprint .pln { color: #000 }  /* plain text */
+        pre.prettyprint .str { color: #080 }  /* string content */
+        pre.prettyprint .kwd { color: #008 }  /* a keyword */
+        pre.prettyprint .com { color: #800 }  /* a comment */
+        pre.prettyprint .typ { color: #606 }  /* a type name */
+        pre.prettyprint .lit { color: #066 }  /* a literal value */
+        /* punctuation, lisp open bracket, lisp close bracket */
+        pre.prettyprint .pun, pre.prettyprint .opn, pre.prettyprint .clo { color: #660 }
+        pre.prettyprint .tag { color: #008 }  /* a markup tag name */
+        pre.prettyprint .atn { color: #606 }  /* a markup attribute name */
+        pre.prettyprint .atv { color: #080 }  /* a markup attribute value */
+        pre.prettyprint .dec, pre.prettyprint .var { color: #606 }  /* a declaration; a variable name */
+        pre.prettyprint .fun { color: red }  /* a function name */
+    </style>
+</head>
+<body>
+<div class="echo">
+<script>setTimeout(function (){location.href="/";},2000);</script> </div>
+<div class="exception">
+<div class="info"><h1>404页面提醒您，该页面不存在！</h1></div>
+</div>
+<div class="copyright">
+</div>
+</body>
+</html>' );
+				}else{     	 		 		    	 	 	 		
+					$url_404=0;       			 	     	  			 
+				}
+				$seo_301_404_url = get_option('seo_301_404_url');
+				if($seo_301_404_url){
+					update_option('seo_301_404_url',json_encode(['301_url'=>$url_301,'404_url'=>$url_404]));
+				}else{
+					add_option('seo_301_404_url',json_encode(['301_url'=>$url_301,'404_url'=>$url_404]));
+				}
+                echo json_encode(['msg'=>1]);exit;     		  	 	    				 		 
+				break;    	  	 	 	     	 		 		
+			case 9:  
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
+					$num = $data['page']*($data['num']-1);      	 			      	   	  
+                	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 ',ARRAY_A);
+					$count = count($post);
+					
+					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 limit '.$num.' ,'.$data['page'],ARRAY_A);
+					if($article){    	 	   		       	  	 
+							     	  		 	     		     
+						foreach($article as $key=>$val){    		 			        						
+						    		 	  	        	 		 
+				    		$url = get_permalink($avl['ID']);    	  		          	 	  
+				                	  	 	       	  			
+				                		  	 	      	 				 
+							if(baiduseo_baiduquery($url,$val['post_title'])){    		  		 	    	   	 		
+						        $wpdb->update($wpdb->prefix . 'posts',['seo_baidu_sl'=>1],['ID'=>$val['ID']]);
+							}    	 		 			    	     		
+						    	    			         			
+				    	}     	 			       		  	 	
+				    	     		 		 	    	  		 		
+				    	echo json_encode(['msg'=>1,'num'=>$data['num'],'percent'=>round(100*($num+$data['page'])/$count,2).'%']);exit;    		   			    	    	  
+					}else{     					 	     				 		
+						echo json_encode(['msg'=>0]);exit;    	 					     	  	    
+					}     	 				     	 			 		
+				}     		  	 	    	 	 	 		
+				break;    	 		  	        					
+            case 10:    	      	    		    		
+                if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				}     	   	       		 		
+                if($data['plts']==1){    	 	 			     	 		 			
+                    if($data['type']=='xzh'){    	 	         	 		 	  
+                        if(isset($data['wsl']) && $data['wsl']){    			  		       	 	 	 
+                            echo baiduseo_pltsxzhzz(0,1);exit;           		       			 		
+                        }else{     				       		 	  		
+    	 	 	  	     			 	 	
+                            echo baiduseo_pltsxzhzz(0); exit;      		 	 	       	 		 
+                        }      		  	         		 	
+                            								    	  		 		
+                    }elseif($data['type']=='zz'){    		     	     	 	 	  
+                        if(isset($data['wsl']) && $data['wsl']){    			    	    			 			 
+                            echo baiduseo_pltsxzhzz(1,1); exit;     		  	      			 	 		
+                        }else{    	  					       	   	
+                            echo baiduseo_pltsxzhzz(1); exit;         	 	    				  	 
+                        }        				       	 		 
+                             	   		      			  		
+                    }    	 	   	     			  			
+                }        	        				 		
+                break;    		 	           					
+            case 11:
+            	if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+                $url = get_permalink($_GET['post_id']);
+		        $urls =explode(',',$url);
+		        $back = $_SERVER["HTTP_REFERER"];
+		        
+		        baiduseo_bddayts($urls,$_GET['post_id'],$back);    	 	 	 		     	    		
+    		 					    		 	    
+                break;       	        		 		 		
+		}     		   		     		 	   
+	}        				    	 					 
+}    			  			 
