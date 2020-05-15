@@ -407,11 +407,12 @@ if(isset($_POST['data'])){
 					 echo json_encode(['msg'=>3]);exit; 
 				} 
 				if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
-					$num = $data['page']*($data['num']-1);      	 			      	   	  
+					$num = $data['page']*($data['num']-1); 
+					
                 	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
 					$count = count($post);
 					
-					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 limit and post_status="publish" and post_type="post"'.$num.' ,'.$data['page'],ARRAY_A);
+					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"  limit '.$num.' ,'.$data['page'],ARRAY_A);
 					if($article){    	 	   		       	  	 
 							     	  		 	     		     
 						foreach($article as $key=>$val){    		 			        						
@@ -489,6 +490,7 @@ if(isset($_POST['data'])){
 				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
 
 				echo json_encode(['msg'=>1]);exit; 
+				break;
 		}     		   		     		 	   
 	}        				    	 					 
 }    			  			 

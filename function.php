@@ -431,7 +431,6 @@ function  baiduseo_mainpage(){
 }
 
 function baiduseo_zhizhu($type){
-	file_put_contents('4.txt',$type,FILE_APPEND);
 	global $wpdb;
 	if (strpos($type, 'googlebot') !== false){
 		$data_array['name'] ='谷歌';

@@ -4,7 +4,7 @@ Donate link: https://www.seohnzz.com
 Tags: baidu, 百度, 百度站长平台, baiduseo, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.0.3
+Stable tag: 0.0.4
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,8 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 8. 查询收录及一键推送未收录到站长&熊掌号
 
 == Changelog ==
+= 0.0.4 =
+*收录查询优化
 = 0.0.3 =
 *增加网站蜘蛛
 *收录查询优化

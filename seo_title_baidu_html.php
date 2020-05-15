@@ -548,15 +548,14 @@ Sitemap: </textarea>';
 		    location.hash = 'test='+ $(this).attr('lay-id');
 		  });
 
-  	$('.seo_sl_cat').click(function(){
-  		var page = $('input[name="num"]:checked').val();
-  		
-	  	$('.box_solid').css('display','block');
-		 var DISABLED = 'layui-btn-disabled';
-	      if($(this).hasClass(DISABLED)) return;
-	    $(this).addClass(DISABLED);
-		seo_sl_cat(1,element,page);
-	  })
+	  	$('.seo_sl_cat').click(function(){
+	  		var page = $('input[name="num"]:checked').val();
+		  	$('.box_solid').css('display','block');
+			 var DISABLED = 'layui-btn-disabled';
+		      if($(this).hasClass(DISABLED)) return;
+		    $(this).addClass(DISABLED);
+			seo_sl_cat(1,element,page);
+		  })
 
 		 	function seo_sl_cat(num,element,page){
 	        	
@@ -566,7 +565,6 @@ Sitemap: </textarea>';
 	        		data:{data:'{"seo":"1","BaiduSEO":"9","seo_url_sl":"1","num":"'+num+'","page":"'+page+'"}'},
 	        		dataType: 'json',
 	        		success:function(data){
-
 	        			var clock='';
 	        			if(data.msg){
 	        				var no=++data.num;
