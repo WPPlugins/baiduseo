@@ -1,9 +1,8 @@
 ﻿<?php  
 /*
 Plugin Name: 百度站长SEO合集
-Description: 合集含有百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
-
-Version: 0.0.6
+Description: 合集含有百度站长、熊掌号、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+Version: 0.0.7
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */

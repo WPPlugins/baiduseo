@@ -383,7 +383,7 @@ function baiduseo_pluginaction() {
     require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
     dbDelta( $sql );
     dbDelta( $sql1 );
-    $wpdb->query('IF seo_baidu_sl IS NULL ALTER TABLE wp_posts ADD COLUMN `seo_baidu_sl` int(10) DEFAULT 0');
+    $wpdb->query(' ALTER TABLE '.$wpdb->prefix.'posts ADD COLUMN `seo_baidu_sl` int(10) DEFAULT 0');
 }
 
 //文章页添加天级推送
