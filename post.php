@@ -1,5 +1,5 @@
 <?php
-if(isset($_POST['data'])){    	   				    		  		 	
+if(isset($_POST['data'])){
     $pay = baiduseo_paymoney();							      			  		
 	$data = json_decode($_POST['data'],true);     		  			      				 	
 	if(isset($data['BaiduSEO'])){      	 			     	   	  	
@@ -19,7 +19,7 @@ if(isset($_POST['data'])){
 				echo json_encode(['msg'=>1]);exit;       	 		     	   			 
 				break;    			 				     	  	 	 
 			case 2://熊掌号&站长保存 
-			
+				
 				if(isset($data['close'])){    				  		      					 
 					 $seo_baidu_xzh =[     		         	      	
 		                'appid'=>$data['appid'],     	  		      						 	
@@ -492,6 +492,7 @@ if(isset($_POST['data'])){
 				if(!$pay){
 					 echo json_encode(['msg'=>3]);exit; 
 				} 
+				
 				$silian = get_option('seo_baidu_silian');
 				if(isset($data['close'])){ 
 					if($silian){
@@ -507,7 +508,7 @@ if(isset($_POST['data'])){
 						add_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
 					
 					}       		 	     	 			 	 
-				}         	 	    	      	
+				}
 				baiduseo_siliansc($data['page'],$data['silian'],$data['silian_num']);exit;  
 				break;
 			case 15:
@@ -529,6 +530,86 @@ if(isset($_POST['data'])){
 			    	 echo json_encode(['msg'=>0]);exit; 
 			    }
 				break;
+			case 16:
+				
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$keywords = $data['keywords'];
+				$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords');
+					$defaults = array(
+			        'timeout' => 100,
+			        'redirection' => 3,
+			        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+			        'sslverify' => FALSE,
+			    );
+				if($list>9){
+					$url = 'http://wp.seohnzz.com/api/keywords/num';
+					$result = wp_remote_get($url,$defaults);
+					$content = wp_remote_retrieve_body($result);
+					if($list>$content-1){
+						echo json_encode(['msg'=>4]);exit;
+					}
+				}
+				$re = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords='.$keywords);
+				if($re>=1){
+					echo json_encode(['msg'=>5]);exit;
+				}
+				 $tzs = get_option('timezone_string'); 
+				//设置时区
+				$tzobj = timezone_open($tzs); 
+				$now = date_create('now',$tzobj ); 
+				//获取当前时间
+				$currnetTime= date_format($now, 'Y-m-d H:i:s');
+				$res = $wpdb->insert($wpdb->prefix."baiduseo_keywords",['post_time'=>$currnetTime,'keywords'=>$keywords]);
+				
+				$ids = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords order by ID desc');
+				$id = $ids[0]->id;
+				if(!$res){
+					echo  json_encode(['msg'=>0]);exit;
+				}
+			
+			    $url = 'http://wp.seohnzz.com/api/keywords/log?url='.get_option('siteurl').'&keywords='.$keywords;
+				$result = wp_remote_get($url,$defaults);
+				if(is_wp_error($result)){
+					$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
+					echo  json_encode(['msg'=>0]);exit;
+				}
+				$content = wp_remote_retrieve_body($result);
+				
+				if($content){
+					echo  json_encode(['msg'=>1]);exit;
+				}else{
+					$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
+					echo  json_encode(['msg'=>0]);exit;
+				}
+				break;
+			case 17:
+				BaiduSEO_keywords(sanitize_text_field($data['keywords']));
+				break;
+			case 18:
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$id = $data['id'];
+				$list = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where id='.$id,ARRAY_A);
+				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );
+				if($res){
+					$defaults = array(
+				        'timeout' => 100,
+				        'redirection' => 3,
+				        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+				        'sslverify' => FALSE,
+				    );
+					$url = 'http://wp.seohnzz.com/api/keywords/delete?url='.get_option('siteurl').'&keywords='.$list[0]['keywords'];
+					wp_remote_get($url,$defaults);
+					echo  json_encode(['msg'=>'删除成功','status'=>1]);exit;
+				}else{
+					echo  json_encode(['msg'=>'删除失败,请稍后重试','status'=>0]);exit;
+				}
+					
+				break;
+			
 		}     		   		     		 	   
 	}        				    	 					 
 }    			  			 

@@ -22,25 +22,22 @@
 		    <li>百度收录查询</li>
 		    <li>网站蜘蛛</li>
 		    <li>死链查询</li>
+		    <li>关键词排名</li>
 		  </ul>
 		  <div class="layui-tab-content">
 		    <div class="layui-tab-item layui-show main_list">
-		     	
-              
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>SEO首页</legend>
-				 
 				</fieldset>
-				 
 				<form class="layui-form" action="" method="post" onsubmit="return false">
 				  <div class="layui-form-item">
 				    <label class="layui-form-label">是否开启</label>
 				    <div class="layui-input-block">
 				    	<?php 
 				    		if($seo['istrue']==0){      		   	    				 			
-				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';        			       				  
+				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';	  
 				      		}else{    	   		      	 	    	
-				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';	     		  	      	    	  
+				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	  
 				      		}     				 		     	  	 		
 				      	?>
 				    </div>
@@ -117,7 +114,7 @@
 				      
 				    </div>
 				  </div>
-				  <div class="layui-form-item layui-form-text">
+				 <div class="layui-form-item layui-form-text">
 				    <label class="layui-form-label">自动推送的js</label>
 				    <div class="layui-input-block">
 				      <textarea placeholder="请输入自动推送的js" class="layui-textarea" name="js_zd"><?php echo $seo_baidu_xzh['js_zd']; ?></textarea>
@@ -210,8 +207,40 @@
 				  <legend>天级推送</legend>
 				  <div style="margin-top:20px;color:red">注：熊掌号推送自动提交开启以后，每当您发布文章是周级推送，天级推送需要在“所有文章”列表界面点击提交，选择您需要推送天级的文章。</div>
 				</fieldset>
-				<div class="layui-form">
-					<table class="layui-hide" id="test"></table>
+					<div class="layui-form">
+					<div class="layui-tab">
+				  <ul class="layui-tab-title">
+				    <li class="layui-this">未推送</li>
+				    <li>已推送</li>
+				  
+				  </ul>
+				
+				
+				  <div class="layui-tab-content">
+				    <div class="layui-tab-item layui-show">
+				      <div class="layui-form">
+							
+								<table class="layui-hide" id="test4"></table>
+							  
+							
+						 
+						</div>
+						
+				    </div>
+				    <div class="layui-tab-item">
+						 <div class="layui-form">
+
+							<table class="layui-hide" id="test5"></table>
+				  
+			
+						
+						</div>
+					
+				    </div>
+				    
+				  </div>
+				  
+				</div>
 				  
 				</div>
 		    </div>
@@ -491,7 +520,7 @@ Sitemap: </textarea>';
 								代码：301，跳转重向
 								代码：404，无该页面
 								（建议多注意404/301信息，出现太多相应蜘蛛可以在Robots.txt设置屏蔽目录）。</div>
-				   		
+				   		<div class="layui-input-block">开启网站蜘蛛以后会增加服务器负荷，如果觉得网站卡顿可关闭监控网站蜘蛛。</div>
 				  </div>
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
@@ -624,6 +653,36 @@ Sitemap: </textarea>';
 				  </div>
 				</form>
 		    </div>
+		     <div class="layui-tab-item main_list" >
+				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>关键词排名</legend>
+				</fieldset>
+				
+				<form class="layui-form" action="">
+					<div class="layui-form-item keywords_add">
+						<div class="layui-block" style="overflow:hidden">
+						     <label class="layui-form-label">关键词</label>
+						     <div class="layui-input-inline">
+						    	<input type="text" name="keyword"  autocomplete="off" class="layui-input" placeholder="输入需要监控排名的关键词">
+						     </div>
+						     <div class="layui-inline jiahao" style="margin-top:4px"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/jiahao.png" style="width:30px;height:30px"></div>
+						</div>
+						
+					</div>
+				
+					<div class="layui-form-item">
+					    <div class="layui-input-block">
+					      <p style="margin-top:20px">关键词排名监控，请提交你需要查询及监控的关键词。（只能查询及监控前50名的关键词，关键词添加以后需要等待5-15分钟后查看排名）</p>
+					      <p>目前只能监控电脑版，手机版及其他搜索引擎正在逐步开发中。</p>
+					    </div>
+					 </div>
+				
+						<div class="layui-form">
+							<table class="layui-hide" id="test6"></table>
+						</div>
+				    
+				</form>
+		    </div>
 		  </div>
 		</div>
 		<script>
@@ -724,6 +783,51 @@ Sitemap: </textarea>';
 			  ,laypage = layui.laypage
 			  ,table = layui.table
 			  ,element= layui.element;
+				var jia =0;
+				$('.jiahao').click(function(){
+					var keywords = $('input[name="keyword"]').val();
+					if(!keywords){
+						layer.msg('请输入关键词');return;
+					}
+					var index=layer.msg('加载中...', {
+						icon: 16,
+						time : false,
+						shade: 0.01
+					});
+					$.ajax({
+				  		url:'',
+				  		data:{data:'{"BaiduSEO":"16","keywords":"'+keywords+'"}'},
+				  		type:'post',
+				  		dataType:'json',
+				  		success:function(data){
+				  			if(data.msg==1){
+				  				layer.close(index);
+				  				layer.msg('添加成功');
+				  				
+				  				location.reload()
+				  			}else if(data.msg==3){
+				  				layer.close(index);
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});	
+				  			}else if(data.msg==4){
+				  				layer.close(index);
+				  				layer.msg('超出关键词限制个数');
+				  			}else if(data.msg==5){
+				  				layer.close(index);
+				  				layer.msg('您已添加了该关键字');
+				  			}else{
+				  				layer.close(index);
+				  				layer.msg('添加失败，请刷新后重试');
+				  			}
+				  		}
+				  		});
+				})
+			
 				
 				$(".tab_main li").click(function(){
 				  	var picTabNum = $(this).index();
@@ -744,9 +848,9 @@ Sitemap: </textarea>';
 			  	}
 			  })
 
-			  table.render({
-			    elem: '#test'
-			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1' );?>"
+			   table.render({
+			    elem: '#test4'
+			    ,url:'<?php echo  admin_url( 'admin.php?page=baiduseo&ts=0&table=1&baiduseo=1' );?>'
 			    ,cols: [[
 			      {field:'id', width:200, title: 'ID', sort: true}
 			      ,{field:'title', width:200, title: '标题'}
@@ -760,15 +864,58 @@ Sitemap: </textarea>';
 			      ,groups: 10 //只显示 1 个连续页码
 			      ,first: false //不显示首页
 			      ,last: false //不显示尾页  
-			      ,limit:35,
+			      ,limit:35
+			      
 			    }
-
+			  });
+			  table.render({
+			    elem: '#test5'
+			    ,url:'<?php echo  admin_url( 'admin.php?page=baiduseo&ts=1&table=1&baiduseo=1' );?>'
+			    ,cols: [[
+			      {field:'id', width:200, title: 'ID', sort: true}
+			      ,{field:'title', width:200, title: '标题'}
+			      ,{field:'time', width:200, title: '时间', sort: true}
+			      ,{field:'link', width:200, title: '链接'}
+			      ,{field:'status', title: '操作', minWidth: 150}
+			    ]]
+			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
+			      //,curr: 5 //设定初始在第 5 页
+			      ,groups: 10 //只显示 1 个连续页码
+			      ,first: false //不显示首页
+			      ,last: false //不显示尾页  
+			      ,limit:35
+			      
+			    }
 			  });
 			 
-
+			   table.render({
+			    elem: '#test6'
+			    ,url:'<?php echo  admin_url( 'admin.php?page=baiduseo&keywords=1&table=1&baiduseo=1' );?>'
+			    ,cols: [[
+			      {field:'sort', width:80, title: '序号', sort: true}
+			      ,{field:'post_time', width:200, title: '提交时间'}
+			      ,{field:'time', width:200, title: '查询时间', sort: true}
+			      ,{field:'keywords', width:200, title: '关键词'}
+			       ,{field:'num', width:100, title: '最新排名'}
+			        ,{field:'prev', width:100, title: '历史排名'}
+			       ,{field:'title', min_width:200, title: '网页标题'}
+			      ,{field:'status', title: '操作', width: 80}
+			    ]]
+			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
+			      //,curr: 5 //设定初始在第 5 页
+			      ,groups: 10 //只显示 1 个连续页码
+			      ,first: false //不显示首页
+			      ,last: false //不显示尾页  
+			      ,limit:200
+			      
+			    }
+			  });
+			 
 			  table.render({
 			    elem: '#test1'
-			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=2' );?>"
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=2&baiduseo=1' );?>"
 			    ,cols: [[
 			      {field:'num', width:100, title: 'ID', sort: true}
 			       ,{field:'title', width:250, title: '标题'}
@@ -789,7 +936,7 @@ Sitemap: </textarea>';
 			  });
 				  table.render({
 				    elem: '#test2'
-				    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=1' );?>"
+				    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=1&baiduseo=1' );?>"
 				    ,cols: [[
 				       {field:'num', width:100, title: 'ID', sort: true}
 				      ,{field:'title',width:250, title: '标题'}
@@ -809,7 +956,7 @@ Sitemap: </textarea>';
 			  });
 			  table.render({
 			    elem: '#test3'
-			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1' );?>"
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1&table=1&baiduseo=1' );?>"
 			    ,cols: [[
 			       {field:'id', width:100, title: 'ID', sort: true}
 			      ,{field:'name',width:250, title: '蜘蛛名称'}
@@ -1151,6 +1298,7 @@ Sitemap: </textarea>';
 			  	})
 			    return false;
 			  });
+			  
 			    form.on('submit(demo14)', function(data){
 			    	
 			    	var silian = data.field.silian
@@ -1167,12 +1315,11 @@ Sitemap: </textarea>';
 			  function silian_cat(data_list,num,silian,silian_num=0){
 			  	if(data_list){
 			  	
-			  			var data_local = '{"BaiduSEO":"14","close":1,"page":'+num+',"silian":'+silian+',"silian_num":'+silian_num+'}' ;
+			  			var data_local = '{"BaiduSEO":"14","close":1,"page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'"}' ;
 			  	
 			  	}else{
-			  		var data_local = '{"BaiduSEO":"14","page":'+num+',"silian":'+silian+',"silian_num":'+silian_num+'}';
+			  		var data_local = '{"BaiduSEO":"14","page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'"}';
 			  	}
-			  	
         		$.ajax({
 	        		url:'',
 	        		type:'post',
@@ -1326,7 +1473,7 @@ Sitemap: </textarea>';
 	        					layer.alert(data.msg);
 	        					
 	        				}
-		        			location.reload()	
+		        			// location.reload()	
 	        			}else{
 	        				if(data.msg){
 	        					layer.msg(data.msg);
@@ -1355,7 +1502,7 @@ Sitemap: </textarea>';
 			        				if(data.msg){
 			        					layer.alert(data.msg);
 			        				}
-			        				location.reload()
+			        				// location.reload()
 		        			}else{
 		        				if(data.msg){
 		        					layer.msg(data.msg);
@@ -1398,6 +1545,36 @@ Sitemap: </textarea>';
 		        		}
 		        	})
 			  	})
+			  $('body').on('click','.keywords_delete',function(){
+			  		var id = $(this).attr('title');
+			  		$.ajax({
+		        		url:'',
+		        		type:'post',
+		        		data:{data:'{"BaiduSEO":"18","id":'+id+'}'},
+		        		dataType: 'json',
+		        		success:function(data){
+		        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+			        				if(data.msg){
+			        					layer.msg(data.msg);
+			        				}
+			        				location.reload()
+		        			}else{
+		        				if(data.msg){
+		        					layer.msg(data.msg);
+		        				}
+		        			}
+		        			
+		        		}
+		        	})
+			  })
 			});
 		
 		});

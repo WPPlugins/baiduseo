@@ -1,14 +1,14 @@
 <?php  
 /*
 Plugin Name: 百度站长SEO合集
-Description: 合集含有百度站长、熊掌号、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.0.8
+Description: 合集含有百度站长、熊掌号、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+Version: 0.0.9
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
-if(isset($_GET['table']) && isset($_GET['page']) ){
+if(isset($_GET['table']) && isset($_GET['page']) && isset($_GET['baiduseo'])){
 $page = (int)$_GET['page'];      	 		       	 	    
 $limit = (int)$_GET['limit'];    	   		 	     	    		
 if(isset($_GET['sl'])){    
@@ -31,19 +31,23 @@ if(isset($_GET['sl'])){
 		foreach($article as $key=>$val){  
 			$art[$key]['num']=$val['ID'];      	    	    	   	 	 
 			$art[$key]['title']=$val['post_title'];   
-			$art[$key]['link']=get_permalink($val['ID']);    
-		
+			$art[$key]['link']=get_permalink($val['ID']);
 			$art[$key]['time']=$val['post_date'];      
 		}  
 		
 		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit; 		    		      	  		 
     		 		        	  	  	
 	}    	  	 	 	    	 	 	 		
-}else{ 
-	
+}elseif(isset($_GET['ts'])){ 
 	$start = ($page-1)*$limit;
-	$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post"',ARRAY_A);
-    $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);	
+	if($_GET['ts']==1){
+		$count = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p inner join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post"',ARRAY_A);
+		$article = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p inner join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" order by p.ID desc limit '.$start.','.$limit,ARRAY_A);
+	}else{
+		$count = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null',ARRAY_A);
+	
+		$article = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null order by p.ID desc limit '.$start.','.$limit,ARRAY_A);	
+	}
 	$art = [];       	 		         	 		
 	foreach($article as $key=>$val){ 
 		
@@ -61,12 +65,9 @@ if(isset($_GET['sl'])){
 		    	     	      			 		
 	}    			 		 	      	 	 		
 	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		 		 		        	 	 
-} 
-}
-if(isset($_GET['zhizhu']) && isset($_GET['page']) ){
+}elseif(isset($_GET['zhizhu'])){
 	$type = (int)$_GET['type'];
-	$page = (int)$_GET['page'];      	 		       	 	    
-	$limit = (int)$_GET['limit']; 
+
 	$start = ($page-1)*$limit;
 	if($type){
 		switch($type){
@@ -116,8 +117,55 @@ if(isset($_GET['zhizhu']) && isset($_GET['page']) ){
 		$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 	}
 
-	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$zhizhu]);exit;  
+	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$zhizhu]);exit; 
+}elseif($_GET['keywords']){
+	$start = ($page-1)*$limit;
+	$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_keywords  ',ARRAY_A);
+	$keywords = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_keywords limit '.$start.','.$limit,ARRAY_A);
+	foreach($keywords as $key=>$val){
+		
+		$keywords[$key]['status'] = '<button  type="button" class="layui-btn  layui-btn-sm layui-btn-danger keywords_delete" title="'.$val['id'].'">删除</td>';
+		if($val['prev']==50){
+			$keywords[$key]['prev'] = $val['prev'].'+';
+		}
+		if($val['prev']==0){
+			$keywords[$key]['prev'] = '--';	
+		}
+		if($val['num']==0){
+			$keywords[$key]['num']='查询中...';
+		}else{
+			
+			if($val['num']==50){
+				$keywords[$key]['num']=$val['num'].'+';
+			}else{
+				if($val['prev']){
+					if($val['prev']>$val['num']){
+						
+						$keywords[$key]['num']='<span style="color:red">'.$val['num'].'↑</span>';
+					}elseif($val['prev']==$val['num']){
+						$keywords[$key]['num']=$val['num'];
+					}else{
+						$keywords[$key]['num']='<span style="color:green">'.$val['num'].'↓</span>';
+					}
+					
+				}
+			}
+		
+			
+		}
+		if(!$val['title']){
+			$keywords[$key]['title']='查询中...';
+		}
+		if(!$val['time']){
+			$keywords[$key]['time']='--';
+		}
+		$keywords[$key]['sort'] =$key+1; 
+		
+	}
+	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$keywords]);exit; 
+} 
 }
+
 define('MY_NEW_TABLE', $wpdb->prefix . 'baidu_seo_day');
 require plugin_dir_path( __FILE__ ) . 'function.php';//公用函数 
 require plugin_dir_path( __FILE__ ) . 'post.php';//公用函数 
@@ -241,6 +289,7 @@ if($zhizhu){
 if(isset($_GET['zhou']) && isset($_GET['BaiduSEO'])){
 	BaiduSEO_plan_renwu();
 }
+
 
 
 	
