@@ -19,9 +19,7 @@ if(isset($_POST['data'])){
 				echo json_encode(['msg'=>1]);exit;       	 		     	   			 
 				break;    			 				     	  	 	 
 			case 2://熊掌号&站长保存 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
+			
 				if(isset($data['close'])){    				  		      					 
 					 $seo_baidu_xzh =[     		         	      	
 		                'appid'=>$data['appid'],     	  		      						 	
@@ -51,16 +49,12 @@ if(isset($_POST['data'])){
                 echo json_encode(['msg'=>1]);exit;      	    	      			 	 
 				break;     				 	       		 	  
 			case 3: 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
+			
 				$urls = explode("\n",$data['url_zhou']);    		    	       				  
 				baiduseo_bdzhouts($urls);exit;    	 						    	   		  
 				break;    	 		 	       				   
 			case 4: 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
+			
 				$urls = explode("\n",$data['url_zhan']);     			 	       		 				
 				baiduseo_bdzzts($urls);exit;    			 	     	 	 				
 				break;     		    	     		 		  
@@ -101,9 +95,7 @@ if(isset($_POST['data'])){
 		        baiduseo_sitemapsc($data['page']);exit;     		 	      	  	    
 				break;    						 	       			  
 			case 6: 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
+		
 				$tzs = get_option('timezone_string'); 
 				//设置时区
 				$tzobj = timezone_open($tzs); 
@@ -141,9 +133,6 @@ if(isset($_POST['data'])){
                 echo json_encode(['msg'=>1]);exit;    	    		      						 
 				break;      			 	       	 	   
 			case 7: 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
 				if(isset($data['close'])){     	 	 	      	  		 	 
 					baiduseo_altarticlechange(1);exit;    		    		       	   	
 				}else{      						    			 		 	
@@ -151,9 +140,7 @@ if(isset($_POST['data'])){
 				}    		 			 	    		 	 		 
 				break;     		  	        	 				
 			case 8:     	    	     	 		  	 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				}    	   			    	 	 	 	 
+				   			    	 	 	 	 
 				if(isset($data['close'])){     	 				      	    		
 					$url_301 =1;       			 	     	  	 	 
 				}else{     	 		 	     			  	 	
@@ -470,9 +457,7 @@ if(isset($_POST['data'])){
                 }        	        				 		
                 break;    		 	           					
             case 11:
-            	if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
+            	
                 $url = get_permalink($data['id']);
 		        $urls =explode(',',$url);
 		        baiduseo_bddayts($urls,$data['id']);exit;  	 	 	 		     	    		
@@ -524,6 +509,25 @@ if(isset($_POST['data'])){
 					}       		 	     	 			 	 
 				}         	 	    	      	
 				baiduseo_siliansc($data['page'],$data['silian'],$data['silian_num']);exit;  
+				break;
+			case 15:
+				$defaults = array(
+			        'timeout' => 3,
+			        'redirection' => 3,
+			        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+			        'sslverify' => FALSE,
+			    );
+			    
+			    // $http = get_headers(get_option('siteurl'));
+			   
+			    $search_url =str_replace('www.','', get_option('siteurl'));
+			    
+			    $http = wp_remote_get($search_url,$defaults);
+			    if(isset($http['headers']['link']) && $http['headers']['link']){
+			    	 echo json_encode(['msg'=>'恭喜您，您的301状态正常，无需设置！','status'=>1]);exit; 
+			    }else{
+			    	 echo json_encode(['msg'=>0]);exit; 
+			    }
 				break;
 		}     		   		     		 	   
 	}        				    	 					 

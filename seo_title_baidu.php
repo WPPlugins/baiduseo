@@ -1,8 +1,8 @@
-﻿<?php  
+<?php  
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、熊掌号、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.0.7
+Version: 0.0.8
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
@@ -219,36 +219,6 @@ function baiduseo_addpages() {
 		}
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
-}
-
-//301跳转
-$seo_301_404_url = get_option('seo_301_404_url');
-if($seo_301_404_url && (json_decode($seo_301_404_url,true)['301_url']==1)){
-    $http_type = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
-    if(!strstr($_SERVER['SERVER_NAME'],'www')){
-        if($_SERVER['SERVER_NAME']!='localhost'){
-            header("location:".$http_type ."www.".$_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI']);exit;
-        }
-    }
-    $_zjt = $_SERVER['HTTP_HOST'];
-	
-	$_xxurl = explode(".",$_zjt);
-	$urlqz = $_xxurl[0];
-	
-	$_xxurl = array_reverse($_xxurl);
-	$urlhz = $_xxurl[1].".".$_xxurl[0];
-	$sssxxxddd = "com.cn|net.cn|org.cn|gov.cn|bj.cn|sh.cn|tj.cn|cq.cn|zj.cn|nm.cn|ln.cn|jl.cn|hl.cn|js.cn|he.cn|ah.cn|fj.cn|jx.cn|sd.cn|ha.cn|hb.cn|hn.cn|gd.cn|gx.cn|hi.cn|sx.cn";
-	$sssxxxddd = explode("|",$sssxxxddd);
-	if (in_array($urlhz,$sssxxxddd))
-	{
-	$urlhz = $_xxurl[2].".".$_xxurl[1].".".$_xxurl[0];
-	}
-	$http_type = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
-    if($_zjt==$urlhz){
-    	header("HTTP/1.1 301 Moved Permanently");
-		header('Location:'.$http_type.'www.'.$urlhz.$_SERVER['REQUEST_URI']);
-		exit();  
-    }
 }
 
 //文章发布时调用

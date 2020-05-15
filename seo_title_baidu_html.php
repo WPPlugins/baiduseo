@@ -6,7 +6,7 @@
   <div id="divMain2">
   	<!--插件开始-->
 		<blockquote class="layui-elem-quote layui-text">
-  			SEO合集插件官网：<a href="https://www.seohnzz.com">www.seohnzz.com</a> 交流QQ群：1077537009 客服QQ：1500351892
+  			官网：<a href="https://www.seohnzz.com">www.seohnzz.com(可接定制开发、网站、小程序、公众号、seo/sem优化)</a> 交流QQ群：1077537009 客服QQ：1500351892
 		</blockquote>
 		<div class="layui-tab">
 		  <ul class="layui-tab-title tab_main">
@@ -310,7 +310,7 @@
 				    		echo '<textarea  class="layui-textarea" name="robot">'.$robot['robot'].'</textarea>';     		   		     		 				
 				    	}else{
 				    		echo ' <textarea  class="layui-textarea" name="robot">User-agent: *
-Disallow: /zb_system/
+Disallow: /wp-admin/
 Sitemap: </textarea>';
 				    	}     			         		 	 	 
 				    	?>
@@ -375,23 +375,11 @@ Sitemap: </textarea>';
 		    </div>
 		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>301重向</legend>
+				  <legend>301重向 <button class="layui-btn url_301">301检测</button></legend>
 				</fieldset>
+				
 				<form class="layui-form" action="">
-				  <div class="layui-form-item">
-				    <label class="layui-form-label">是否开启</label>
-				    <div class="layui-input-block">
-				    		<?php if(isset($seo_301_404_url['301_url'])&&($seo_301_404_url['301_url']==1)){
-					    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';     	  				    	 	 		 	
-					    	}else{      		 	 	    		   		 
-					    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';    	 	   		    	   	  	
-					    	}    	  		  	      		 	  
-				    	?>
-				     
-				     
-				    </div>
-				     
-				  </div>
+				 
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>404页面</legend>
 				</fieldset>
@@ -698,7 +686,15 @@ Sitemap: </textarea>';
 	        		dataType: 'json',
 	        		success:function(data){
 	        			var clock='';
-	        			if(data.msg){
+	        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});	
+	        			}else if(data.msg){
 	        				var no=++data.num;
 	        			
 						 	element.progress('demo', data.percent);
@@ -1210,7 +1206,7 @@ Sitemap: </textarea>';
 	        					clearInterval(clock2);
 	        				}
 							layer.alert('操作成功');
-							location.reload();
+							// location.reload();
 	        			}
 	        			
 	        		}
@@ -1364,6 +1360,39 @@ Sitemap: </textarea>';
 		        				if(data.msg){
 		        					layer.msg(data.msg);
 		        				}
+		        			}
+		        			
+		        		}
+		        	})
+			  	})
+			  	$('.url_301').click(function(){
+			  			$.ajax({
+		        		url:'',
+		        		type:'post',
+		        		data:{data:'{"BaiduSEO":"15"}'},
+		        		dataType: 'json',
+		        		success:function(data){
+		        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+			        				if(data.msg){
+			        					layer.alert(data.msg);
+			        				}
+			        				
+		        			}else{
+		        				layer.confirm('很抱歉，您的301状态不正确，需要配置服务器环境进行改善。可联登陆我们官网联系客服协助处理。官网：www.seohnzz.com', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href="http://www.seohnzz.com"
+								}, function(){
+								  
+								});
 		        			}
 		        			
 		        		}
