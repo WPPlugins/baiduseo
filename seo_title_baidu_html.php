@@ -6,7 +6,7 @@
   <div id="divMain2">
   	<!--插件开始-->
 		<blockquote class="layui-elem-quote layui-text">
-  			SEO合集插件官网：<a href="https://www.seohnzz.com">www.seohnzz.com</a> 交流QQ群：626801464 客服QQ：1500351892
+  			SEO合集插件官网：<a href="https://www.seohnzz.com">www.seohnzz.com</a> 交流QQ群：1077537009 客服QQ：1500351892
 		</blockquote>
 		<div class="layui-tab">
 		  <ul class="layui-tab-title">
@@ -20,6 +20,7 @@
 		    <li>alt属性</li>
 		    <li>301重向&404页面</li>
 		    <li>百度收录查询</li>
+		    <li>网站蜘蛛</li>
 		  </ul>
 		  <div class="layui-tab-content">
 		    <div class="layui-tab-item layui-show">
@@ -443,18 +444,65 @@ Sitemap: </textarea>';
 						
 				    </div>
 				    <div class="layui-tab-item">
-						 <div class="layui-form">
+						<div class="layui-form">
 
 							<table class="layui-hide" id="test2"></table>
-				  
-			
-						
 						</div>
 					
 				    </div>
 				    
 				  </div>
 				</div>
+		    </div>
+		    <div class="layui-tab-item">
+		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>网站蜘蛛</legend>
+				</fieldset>
+				<form class="layui-form" action="">
+				  <div class="layui-form-item">
+				    <label class="layui-form-label">是否开启</label>
+				    <div class="layui-input-block">
+				    	<?php 
+				    		if(isset($zhizhu['auto']) && ($zhizhu['auto']==1)){
+				    			 echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';
+				    		}else{
+				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';
+				    		}
+				    	?>
+				    </div>
+				  </div>
+				  <div class="layui-form-item">
+				   		<div class="layui-input-block">网站蜘蛛，是根据蜘蛛IP定位访问本网站哪个URL，可以根据该信息及时修改Robots.txt引导蜘蛛读取质量高的URL。
+								代码：200，正常
+								代码：301，跳转重向
+								代码：404，无该页面
+								（建议多注意404/301信息，出现太多相应蜘蛛可以在Robots.txt设置屏蔽目录）。</div>
+				   		
+				  </div>
+				  <div class="layui-form-item">
+				    <div class="layui-input-block">
+				    	<input type="hidden" name="BaiduSEO" value="12">
+				    	<input type="hidden" name="csrfToken" value="">
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo12">提交</button>
+				    </div>
+				  </div>
+				</form>
+				<div class="layui-form">
+					<button type="button" class="layui-btn layui-btn-sm zhizhu" data-type="0">所有记录</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="1">百度</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="2">谷歌</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="3">360</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="4">搜狗</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="5">神马</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="6">必应</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="7">头条</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="8">301记录</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="9">404记录</button>
+					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="10">200记录</button>
+					<button type="button" class="layui-btn layui-btn-sm clear_log layui-btn-danger" >清除记录</button>
+					<table class="layui-hide" id="test3"></table>
+				</div>
+				
 		    </div>
 		  </div>
 		</div>
@@ -552,7 +600,7 @@ Sitemap: </textarea>';
 
 			  table.render({
 			    elem: '#test'
-			    ,url:"<?php echo plugin_dir_url( __FILE__ );?>table.php"
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1' );?>"
 			    ,cols: [[
 			      {field:'id', width:200, title: 'ID', sort: true}
 			      ,{field:'title', width:200, title: '标题'}
@@ -569,12 +617,13 @@ Sitemap: </textarea>';
 			      ,limit:35
 			      
 			    }
+
 			  });
 			 
 
 			  table.render({
 			    elem: '#test1'
-			    ,url:'<?php echo plugin_dir_url( __FILE__ );?>table.php?sl=2'
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=2' );?>"
 			    ,cols: [[
 			      {field:'num', width:100, title: '序号', sort: true}
 			       ,{field:'title', width:250, title: '标题'}
@@ -591,10 +640,11 @@ Sitemap: </textarea>';
 			      ,limit:35
 			      
 			    }
+			    
 			  });
 				  table.render({
 				    elem: '#test2'
-				    ,url:'<?php echo plugin_dir_url( __FILE__ );?>table.php?sl=1'
+				    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=1' );?>"
 				    ,cols: [[
 				       {field:'num', width:100, title: '序号', sort: true}
 				      ,{field:'title',width:250, title: '标题'}
@@ -610,8 +660,85 @@ Sitemap: </textarea>';
 				      ,limit:35
 				      
 				    }
+				     
 			  });
-
+			  table.render({
+			    elem: '#test3'
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1' );?>"
+			    ,cols: [[
+			       {field:'id', width:100, title: 'ID', sort: true}
+			      ,{field:'name',width:250, title: '蜘蛛名称'}
+			      ,{field:'time', width:250,title: '抓取时间'}
+			      ,{field:'address', title: '抓取地址',width:250}
+			      ,{field:'num', title: '抓取次数',width:250}
+			      ,{field:'type', title: '状态码',width:250}
+			    ]]
+			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
+			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      //,curr: 5 //设定初始在第 5 页
+			      ,groups: 10 //只显示 1 个连续页码
+			      ,first: false //不显示首页
+			      ,last: false //不显示尾页  
+			      ,limit:35
+			    }
+			  });
+			  $('.zhizhu').click(function(){
+			  	$(this).removeClass('layui-btn-primary');
+			  	$(this).siblings('button').addClass('layui-btn-primary');
+			  	var type = $(this).attr('data-type');
+			  	 table.render({
+			    elem: '#test3'
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1' );?>&type="+type
+			    ,cols: [[
+			       {field:'id', width:100, title: 'ID', sort: true}
+			      ,{field:'name',width:250, title: '蜘蛛名称'}
+			      ,{field:'time', width:250,title: '抓取时间'}
+			      ,{field:'address', title: '抓取地址',width:250}
+			      ,{field:'num', title: '抓取次数',width:250}
+			      ,{field:'type', title: '状态码',width:250}
+			    ]]
+			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
+			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      //,curr: 5 //设定初始在第 5 页
+			      ,groups: 10 //只显示 1 个连续页码
+			      ,first: false //不显示首页
+			      ,last: false //不显示尾页  
+			      ,limit:35
+			    }
+			  });
+			  })
+			  $('.clear_log').click(function(){
+			  	layer.confirm('您确定清除所有记录吗？', {
+				  btn: ['确定','取消'] //按钮
+				}, function(){
+				   	$.ajax({
+				  		url:'',
+				  		data:{data:'{"BaiduSEO":"13"}'},
+				  		type:'post',
+				  		dataType:'json',
+				  		success:function(data){
+				  			if(data.msg==1){
+				  				layer.alert('清除成功');
+				  				location.reload()
+				  			}else if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});	
+				  			}else{
+				  				layer.msg('清除失败，请刷新后重试');
+				  			}
+				  		}
+				  		});
+				}, function(){
+				 
+				});
+			 
+			  	
+			  })
 			  //监听指定开关
 			  form.on('switch(switchTest)', function(data){
 			    layer.msg('开关checked：'+ (this.checked ? 'true' : 'false'), {
@@ -717,7 +844,7 @@ Sitemap: </textarea>';
 			  		success:function(data){
 			  			if(data.msg==1){
 			  				layer.alert('操作成功');
-			  				// location.reload();
+			  				location.reload();
 			  			}else if(data.msg==3){
 			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
 							  btn: ['确定','取消'] //按钮
@@ -806,7 +933,30 @@ Sitemap: </textarea>';
 			  	})
 			    return false;
 			  });
-			  
+			  form.on('submit(demo12)', function(data){
+			  	$.ajax({
+			  		url:'',
+			  		data:{data:JSON.stringify(data.field)},
+			  		type:'post',
+			  		dataType:'json',
+			  		success:function(data){
+			  			if(data.msg==1){
+			  				layer.alert('操作成功');
+			  			}else if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+							  
+							});
+			  			}else{
+			  				layer.msg('操作失败，请刷新后重试');
+			  			}
+			  		}
+			  	})
+			    return false;
+			  });
 			  $('.plts_xzh').click(function(){
 
 			  	$.ajax({

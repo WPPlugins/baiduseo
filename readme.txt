@@ -1,15 +1,14 @@
-﻿=== 百度站长熊掌号SEO合集 ===
+﻿=== 百度站长SEO合集 ===
 Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
-Tags: Baidu, URL, 百度, 百度站长平台, SEO, 提交链接, 百度推送, 百度搜索推送, 百度搜索, SEO优化, 熊掌号, 熊掌id, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，一键推送。
+Tags: baidu, 百度, 百度站长平台, baiduseo, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.0.2
+Stable tag: 0.0.3
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-seo合集插件包括百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
-
+含百度站长、熊掌号、百度地图sitemap、网站蜘蛛、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
 == Description ==
 seo合集插件包括百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
 
@@ -54,6 +53,8 @@ Sitemap推送功能也是百度站长URL提交功能之一，自动读取文章�
 10、一键查询网站所有URL链接的收录情况，并且可以一键推送到熊掌号、站长号，未收录的URL链接。（后期会开发定时自动推送未收录的URL）
 
 11、sitemap一键生成，自动更新，含有地图HTML版、XML版。
+
+12、增加功能网站蜘蛛，可以实时监控什么蜘蛛爬取了什么页面，返回状态代码是多少，无需查看服务器日志。
 
 **温馨提示**：上述部分功能，都为初始版本如果出现BUG问题请及时联系我们网址：www.seohnzz.com
 
@@ -141,6 +142,10 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 8. 查询收录及一键推送未收录到站长&熊掌号
 
 == Changelog ==
+= 0.0.3 =
+*增加网站蜘蛛
+*收录查询优化
+*修复时间记录错误问题
 = 0.0.2 =
 *界面优化
 *收录查询优化

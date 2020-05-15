@@ -1,18 +1,120 @@
 <?php  
 /*
-Plugin Name: 百度站长熊掌号SEO合集
+Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
 
-Version: 0.0.2
+Version: 0.0.3
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
-
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
+if(isset($_GET['table']) && isset($_GET['page']) ){
+$page = (int)$_GET['page'];      	 		       	 	    
+$limit = (int)$_GET['limit'];    	   		 	     	    		
+if(isset($_GET['sl'])){    
+	$start = ($page-1)*$limit;
+	if($_GET['sl']==1){    			 				      		  		
+		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post"',ARRAY_A);
+    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post" limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
+		$art = [];      					      	  	 	 
+		foreach($article as $key=>$val){    		 	   	    	 		  		
+			$art[$key]['num']=$key+1;      	    	    	   	 	 
+			$art[$key]['title']=$val['post_title'];    	  		           	   
+			$art[$key]['link']=get_permalink($val['ID']);    	 			 		     					 	
+			$art[$key]['time']=$val['post_date'];      	 			         	  	
+		}    	    		      	      
+		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		  	  	      	  	  
+	}elseif($_GET['sl']==2){    	 	  	 	      	    	
+		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
+    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post" limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
+		$art = [];      					      	  	 	 
+		foreach($article as $key=>$val){  
+			$art[$key]['num']=$key+1;      	    	    	   	 	 
+			$art[$key]['title']=$val['post_title'];   
+			$art[$key]['link']=get_permalink($val['ID']);    
+		
+			$art[$key]['time']=$val['post_date'];      
+		}  
+		
+		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit; 		    		      	  		 
+    		 		        	  	  	
+	}    	  	 	 	    	 	 	 		
+}else{ 
+	
+	$start = ($page-1)*$limit;
+	$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1 ',ARRAY_A);
+	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
+	$art = [];       	 		         	 		
+	foreach($article as $key=>$val){      		 	      	  	 		 
+		$art[$key]['id']=$val['id'];         	        		  	 
+		$art[$key]['title'] = get_post($val['post_id'])->post_title;	 			  	    				    
+		$art[$key]['time']=$val['time'];       			        	   		
+		$art[$key]['link']=$val['link'];
+		$art[$key]['status']=	'已推送';     	     	      			 		
+	}    			 		 	      	 	 		
+	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		 		 		        	 	 
+} 
+}
+if(isset($_GET['zhizhu']) && isset($_GET['page']) ){
+	$type = (int)$_GET['type'];
+	$page = (int)$_GET['page'];      	 		       	 	    
+	$limit = (int)$_GET['limit']; 
+	$start = ($page-1)*$limit;
+	if($type){
+		switch($type){
+			case 1://百度
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 2://谷歌
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name = "谷歌" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name = "谷歌" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 3://360
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu name="360" group by type,address where  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="360" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 4://搜狗
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 5://神马
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 6://必应
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 7://头条
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="头条" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu  where name="头条" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 8://301记录
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=301 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=301 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 9://404记录
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=404 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=404 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+			case 10://200记录
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=200 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=200 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				break;
+		}
+	}else{
+		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu group by type,address  ',ARRAY_A);
+		$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+	}
+
+	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$zhizhu]);exit;  
+}
 define('MY_NEW_TABLE', $wpdb->prefix . 'baidu_seo_day');
 require plugin_dir_path( __FILE__ ) . 'function.php';//公用函数 
 require plugin_dir_path( __FILE__ ) . 'post.php';//公用函数 
+
 add_filter( 'plugin_action_links_seo/seo_title_baidu.php', 'baiduseo_plugin_action_links');
 function baiduseo_plugin_action_links ( $links) {
     $links[] = '<a href="' . admin_url( 'admin.php?page=baiduseo' ) . '">设置</a>';
@@ -25,7 +127,7 @@ add_action( 'wp', 'baiduseo_mainpage' );
 add_filter('wp_footer','baiduseo_jszdts');
 //加载layui
 wp_enqueue_style( 'layui',  plugin_dir_url( __FILE__ ). 'layui/css/layui.css',false,'','all');
-wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'/layui/layui.js', '', '', false);
+wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'layui/layui.js', '', '', false);
 //添加菜单栏
 add_action('admin_menu', 'baiduseo_addpages');
 function baiduseo_addpages() {
@@ -86,6 +188,19 @@ function baiduseo_addpages() {
 	    $zz_yjts['time'] = isset($zz_yjts['time'])?$zz_yjts['time']:'暂未推送';
 	    $zz_yjts['time'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
     	$zz_yjts['time'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
+    	//天级推送
+    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
+		$art = [];       	 		         	 		
+		foreach($article as $key=>$val){      		 	      	  	 		 
+			$art[$key]['id']=$val['id'];         	        		  	 
+			$art[$key]['title'] = get_post($val['post_id'])->post_title;	 			  	    				    
+			$art[$key]['time']=$val['time'];       			        	   		
+			$art[$key]['link']=$val['link'];
+			$art[$key]['status']=	'已推送';     	     	      			 		
+		} 
+		//zhizhu
+		$zhizhu = get_option('baiduseo_zhizhu');
+		$zhizhu = json_decode($zhizhu,true);
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }
@@ -133,6 +248,16 @@ add_action('publish_post','baiduseo_articlepublish');
 
 //插件激活时调用
 register_activation_hook(__FILE__, 'baiduseo_pluginaction');
+
+//蜘蛛
+$zhizhu = get_option('baiduseo_zhizhu');
+if($zhizhu){
+	$zhizhu = json_decode($zhizhu,true);
+	if(isset($zhizhu['auto']) && ($zhizhu['auto']==1)){
+		$useragent = strtolower($_SERVER['HTTP_USER_AGENT']);
+		baiduseo_zhizhu($useragent);
+	}
+}
 
 
 

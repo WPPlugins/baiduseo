@@ -19,9 +19,16 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1){
                 $not_valid = implode('\n',$res['not_valid']);
                 echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
             }else{
+            	$tzs = get_option('timezone_string'); 
+				//设置时区
+				$tzobj = timezone_open($tzs); 
+				$now = date_create('now',$tzobj ); 
+				//获取当前时间
+				$currnetTime= date_format($now, 'Y/m/d H:i:s');
+
                 foreach($urls as $key=>$val){
 	                $data_array=[
-	                    'time' => date('Y-m-d H:i:s',time()),
+	                    'time' => $currnetTime,
 	                    'post_id'=>0,
 	                    'link' => $val,
 	                    'type' =>3
@@ -31,7 +38,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1){
                 if($type==1){
 	                $data['zz_tsts']=$res['success'];
 	                $data['zz_kts']=$res['remain'];
-	                $data['time']= date('Y/m/d H:i',time());
+	                $data['time']= $currnetTime;
 	                $baidu = get_option('seo_baidu_zz_yjts');
 	
 	                if($baidu){
@@ -72,22 +79,26 @@ function  baiduseo_articlepublish($post_ID){
 function  baiduseo_sitemapsc($type=0){
     global $wpdb;
       //sitemap生成
-    ini_set('date.timezone','Asia/Shanghai');
     $sitemap = get_option('seo_baidu_sitemap');
     $sitemap = json_decode($sitemap,true);
+    $tzs = get_option('timezone_string'); 
+	//设置时区
+	$tzobj = timezone_open($tzs); 
+	$now = date_create('now',$tzobj ); 
+	//获取当前时间
+	$currnetTime= date_format($now, 'Y/m/d H:i:s');
     if(isset($sitemap['site_auto']) && ($sitemap['site_auto']==1)){
         $data = [
             'site_auto'=>$sitemap['site_auto'],
             'sitemap_url'=>get_option('siteurl').'/sitemap.xml',
             'sitemap_htmlurl'=>get_option('siteurl').'/sitemap.html',
-            'time'=>date('Y/m/d H:i',time())
+            'time'=>$currnetTime
         ];
         $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post"',ARRAY_A);
         $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
          $xml .= "<urlset>\n";
            $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
         foreach($article as $key=>$val){
-            
             if(($key+1)==count($article)){
              
                 $xml .= "<url>\n";
@@ -154,9 +165,18 @@ function baiduseo_pluginaction() {
         type int NOT NULL DEFAULT 1,
         UNIQUE KEY id (id)
     ) $charset_collate;";
-
+	$sql1 = "CREATE TABLE " . $wpdb->prefix . "baiduseo_zhizhu   (
+        id int(10) NOT NULL AUTO_INCREMENT,
+        name varchar(100) NOT NULL ,
+        ip varchar(100) NOT NULL,
+        time timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        address text NOT NULL,
+        type int NOT NULL DEFAULT 200,
+        UNIQUE KEY id (id)
+    ) $charset_collate;";
     require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
     dbDelta( $sql );
+    dbDelta( $sql1 );
 }
 
 //文章页添加天级推送
@@ -306,8 +326,14 @@ function baiduseo_bddayts($urls,$post_id,$back){
             $not_valid = implode('\n',$res['not_valid']);
             echo "<script>alert('推送失败，原因是不合法的url:{$not_valid}');</script>";
         }else{
+        	 $tzs = get_option('timezone_string'); 
+			//设置时区
+			$tzobj = timezone_open($tzs); 
+			$now = date_create('now',$tzobj ); 
+			//获取当前时间
+			$currnetTime= date_format($now, 'Y/m/d H:i:s');
             $data_array=[
-                'time' => date('Y-m-d H:i:s',time()),
+                'time' => $currnetTime,
                 'post_id'=>intval($_GET['post_id']),
                 'link' => $urls[0]
             ];
@@ -345,9 +371,15 @@ function baiduseo_bdzhouts($urls,$type=0,$datatype=1){
                 $not_valid = implode('\n',$res['not_valid']);
                 echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
             }else{
+            	$tzs = get_option('timezone_string'); 
+				//设置时区
+				$tzobj = timezone_open($tzs); 
+				$now = date_create('now',$tzobj ); 
+				//获取当前时间
+				$currnetTime= date_format($now, 'Y/m/d H:i:s');
                 foreach($urls as $key=>$val){
 	                $data_array=[
-	                    'time' => date('Y-m-d H:i:s',time()),
+	                    'time' =>$currnetTime,
 	                    'post_id'=>0,
 	                    'link' => $val,
 	                    'type' =>2
@@ -357,7 +389,7 @@ function baiduseo_bdzhouts($urls,$type=0,$datatype=1){
                 if($type==1){
 	                $data['xzh_tsts']=$res['success_batch'];
 	                $data['xzh_kts']=$res['remain_batch'];
-	                $data['time']= date('Y/m/d H:i',time());
+	                $data['time']= $currnetTime;
 	                $baidu = get_option('seo_baidu_xzh_yjts');
 	
 	                if($baidu){
@@ -396,4 +428,44 @@ function  baiduseo_mainpage(){
        add_action( 'wp_head', 'seo_change' );
     }
     
+}
+
+function baiduseo_zhizhu($type){
+	file_put_contents('4.txt',$type,FILE_APPEND);
+	global $wpdb;
+	if (strpos($type, 'googlebot') !== false){
+		$data_array['name'] ='谷歌';
+	}
+	if (strpos($type, 'baiduspider') !== false){
+		$data_array['name'] ='百度';
+	}
+	if (strpos($type, '360spider') !== false){
+		$data_array['name'] ='360';
+	}
+	if (strpos($type, 'sogou') !== false){
+		$data_array['name'] ='搜狗';
+	}
+	if (strpos($type, 'yisouspider') !== false){
+		$data_array['name'] ='神马';
+	}
+	if (strpos($type, 'bingbot') !== false){
+		$data_array['name'] ='必应';
+	}
+	if (strpos($type, 'bytespider;bytespider@bytedance.com') !== false){
+		$data_array['name'] ='头条';
+	}
+	if(isset($data_array['name'])){
+		$tzs = get_option('timezone_string'); 
+		//设置时区
+		$tzobj = timezone_open($tzs); 
+		$now = date_create('now',$tzobj ); 
+		//获取当前时间
+		$currnetTime= date_format($now, 'Y/m/d H:i:s');
+		$http_type = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
+		$data_array['address'] = $http_type.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+		$data_array['ip'] =$_SERVER['HTTP_X_FORWARDED_FOR']?$_SERVER['HTTP_X_FORWARDED_FOR']:$_SERVER['REMOTE_ADDR'];
+		$data_array['time'] = $currnetTime;
+		$data_array['type'] = $_SERVER['REDIRECT_STATUS'];
+		$res = $wpdb->insert($wpdb->prefix."baiduseo_zhizhu",$data_array);
+	}
 }

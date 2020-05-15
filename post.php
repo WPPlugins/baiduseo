@@ -90,11 +90,19 @@ if(isset($_POST['data'])){
 				if(!$pay){
 					 echo json_encode(['msg'=>3]);exit; 
 				} 
+				$tzs = get_option('timezone_string'); 
+				//设置时区
+				$tzobj = timezone_open($tzs); 
+				$now = date_create('now',$tzobj ); 
+				//获取当前时间
+				$currnetTime= date_format($now, 'Y/m/d H:i:s');
 				if(isset($data['close'])){     	 	 			    	  	  	 
-					$url =get_option('siteurl').'/robots.txt';    	     		    	 	 	  	
+					$url =get_option('siteurl').'/robots.txt';   
+					
+
 	                $robot = [        				     		 	  	
 	                    'robot'=>$data['robot'],     			   	     							
-	                    'time'=>date('Y/m/d H:i',time()),    	 	 			       			 	 
+	                    'time'=>$currnetTime,    	 	 			       			 	 
 	                    'url'=>$url,      	   	     			 		 	
 	                    'robot_auto'=>1    	     		       	 	  
 	                ];         	 	      	 	  	
@@ -102,7 +110,7 @@ if(isset($_POST['data'])){
 				}else{      				       	  		  
 					$robot = [    	 	  			    			  	  
 	                    'robot'=>$data['robot'],    	 	  			    	 		 		 
-	                    'time'=>date('Y/m/d H:i',time()),    	 	    	    		     	
+	                    'time'=>$currnetTime,    	 	    	    		     	
 	                    'robot_auto'=>0        	 	     			 	   
 	                ];     		  		       				 	 
                     if(file_exists('../robots.txt')){    							      	 			 	
@@ -400,10 +408,10 @@ if(isset($_POST['data'])){
 				} 
 				if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
 					$num = $data['page']*($data['num']-1);      	 			      	   	  
-                	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 ',ARRAY_A);
+                	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
 					$count = count($post);
 					
-					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 limit '.$num.' ,'.$data['page'],ARRAY_A);
+					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 limit and post_status="publish" and post_type="post"'.$num.' ,'.$data['page'],ARRAY_A);
 					if($article){    	 	   		       	  	 
 							     	  		 	     		     
 						foreach($article as $key=>$val){    		 			        						
@@ -456,7 +464,31 @@ if(isset($_POST['data'])){
 		        
 		        baiduseo_bddayts($urls,$_GET['post_id'],$back);    	 	 	 		     	    		
     		 					    		 	    
-                break;       	        		 		 		
+                break; 
+            case 12:
+            	if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$zhizhu = get_option('baiduseo_zhizhu');
+				if(isset($data['close'])){
+					$baiduseo_zhizhu['auto'] = 1;
+				}else{
+					$baiduseo_zhizhu['auto'] = 0;
+				}
+				if($zhizhu){
+					update_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
+				}else{
+					add_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
+				}
+				echo json_encode(['msg'=>1]);exit; 
+				break;
+			case 13:
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
+
+				echo json_encode(['msg'=>1]);exit; 
 		}     		   		     		 	   
 	}        				    	 					 
 }    			  			 
