@@ -3,7 +3,7 @@
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
 
-Version: 0.0.4
+Version: 0.0.5
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
@@ -114,8 +114,7 @@ if(isset($_GET['zhizhu']) && isset($_GET['page']) ){
 define('MY_NEW_TABLE', $wpdb->prefix . 'baidu_seo_day');
 require plugin_dir_path( __FILE__ ) . 'function.php';//公用函数 
 require plugin_dir_path( __FILE__ ) . 'post.php';//公用函数 
-
-add_filter( 'plugin_action_links_seo/seo_title_baidu.php', 'baiduseo_plugin_action_links');
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'baiduseo_plugin_action_links');
 function baiduseo_plugin_action_links ( $links) {
     $links[] = '<a href="' . admin_url( 'admin.php?page=baiduseo' ) . '">设置</a>';
     return $links;
@@ -201,6 +200,17 @@ function baiduseo_addpages() {
 		//zhizhu
 		$zhizhu = get_option('baiduseo_zhizhu');
 		$zhizhu = json_decode($zhizhu,true);
+		$baidu = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address  ',ARRAY_A));
+		$guge = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="谷歌" group by type,address  ',ARRAY_A));
+		$l_360 = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="360" group by type,address  ',ARRAY_A));
+		$shenma = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address  ',ARRAY_A));
+		$biying = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address  ',ARRAY_A));
+		$toutiao = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="头条" group by type,address  ',ARRAY_A));
+		$sougou = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address  ',ARRAY_A));
+		$total = $baidu+ $guge+ $l_360+$shenma+$biying+$toutiao+$sougou;
+		if($total==0){
+			$total =1;
+		}
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }

@@ -487,6 +487,51 @@ Sitemap: </textarea>';
 				    </div>
 				  </div>
 				</form>
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">百度(<?php echo $baidu; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-red" lay-percent="<?php echo 100*$baidu/$total.'%';?>"></div>
+					</div>
+				</div>
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">谷歌(<?php echo $guge; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-orange" lay-percent="<?php echo 100*$guge/$total.'%';?>"></div>
+					</div>
+				</div>
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">360(<?php echo $l_360; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-green" lay-percent="<?php echo 100*$l_360/$total.'%';?>"></div>
+					</div>
+				</div>
+			
+				 <div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">搜狗(<?php echo $sougou; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-blue" lay-percent="<?php echo 100*$sougou/$total.'%';?>"></div>
+					</div>
+				</div>
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">神马(<?php echo $shenma; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-cyan" lay-percent="<?php echo 100*$shenma/$total.'%';?>"></div>
+					</div>
+				</div>
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">必应(<?php echo $biying; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-cyan" lay-percent="<?php echo 100*$biying/$total.'%';?>"></div>
+					</div>
+				</div>
+				
+				<div style="clear:both;line-height:40px">
+					<div style="width:8%;float:left;vertical-align:middle;">头条(<?php echo $toutiao; ?>):</div>
+					<div class="layui-progress" style="width:92%;float:left;top:17px">
+					  <div class="layui-progress-bar layui-bg-cyan" lay-percent="<?php echo 100*$toutiao/$total.'%';?>"></div>
+					</div>
+				</div>
+				<div style="clear:both;"></div>
 				<div class="layui-form">
 					<button type="button" class="layui-btn layui-btn-sm zhizhu" data-type="0">所有记录</button>
 					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="1">百度</button>
