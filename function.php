@@ -1,6 +1,6 @@
 <?php
 //站长推送
-function baiduseo_bdzzts($urls,$type=0,$datatype=1){
+function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
     global $wpdb;
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
@@ -25,7 +25,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1){
 				$now = date_create('now',$tzobj ); 
 				//获取当前时间
 				$currnetTime= date_format($now, 'Y/m/d H:i:s');
-
+				
                 foreach($urls as $key=>$val){
 	                $data_array=[
 	                    'time' => $currnetTime,
@@ -36,7 +36,12 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1){
 	                $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
 	            }
                 if($type==1){
-	                $data['zz_tsts']=$res['success'];
+                	if($count>0){
+                		$data['zz_tsts']=$count;
+                	}else{
+                		$data['zz_tsts']=$res['success'];
+                	}
+	               
 	                $data['zz_kts']=$res['remain'];
 	                $data['time']= $currnetTime;
 	                $baidu = get_option('seo_baidu_zz_yjts');
@@ -47,11 +52,108 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1){
 	                  add_option('seo_baidu_zz_yjts',json_encode($data));
 	                }
 	            }
-                echo json_encode(['msg'=>"推送成功，推送了{$res['success']}条,剩余配额{$res['remain']}条",'status'=>1]);exit;
+	            if($tishi){
+                	if($count>0){
+                		echo json_encode(['msg'=>"推送成功，推送了{$count}条,剩余配额{$res['remain']}条",'status'=>1]);exit;
+                	}else{
+                		echo json_encode(['msg'=>"推送成功，推送了{$res['success']}条,剩余配额{$res['remain']}条",'status'=>1]);exit;
+                	}
+                }
             }
         }
     }
    
+}
+//死链查询
+function baiduseo_siliansc($page,$num,$silian_num=0){
+	global $wpdb;    	   	  	    	 	 		  
+    $seo_baidu_silian = get_option('seo_baidu_silian');  	 	 		 	    		 	 	  
+    $silian = json_decode($seo_baidu_silian,true);
+    $tzs = get_option('timezone_string'); 
+	//设置时区
+	$tzobj = timezone_open($tzs); 
+	$now = date_create('now',$tzobj ); 
+	//获取当前时间
+	$currnetTime= date_format($now, 'Y/m/d H:i:s');
+    if(isset($silian['site_auto']) && ($silian['site_auto']==1)){     	   	       	  	 	 
+          	   			      	     
+        $data = [      	 	 		    		 	 			
+            'site_auto'=>$silian['site_auto'],     	 		 		    		 		 		
+            'silian_url'=>get_option('siteurl'). '/silian.xml',      	 		      							 
+            'silian_htmlurl'=>get_option('siteurl').'/silian.html',     	 			 	     		 	   
+            'time'=>$currnetTime    	 	 		     	 	   	 
+        ];
+        $count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" ',ARRAY_A);
+        $percent = round(100*$page*$num/count($count),2).'%';
+        $start = ($page-1)*$num;
+        $article=$wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" limit '.$start.' , '.$num,ARRAY_A); 
+    	if($page==1){
+    		$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+	        $xml .= "<urlset>\n";
+	        $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
+	        file_put_contents('../silian.xml',$xml);
+	        file_put_contents('../silian.html',$html);
+    	}
+        $defaults = array(
+	        'timeout' => 3,
+	        'redirection' => 3,
+	        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+	        'sslverify' => FALSE,
+	    );
+	    $xml1= '';
+	    $html1 ='';
+	    if($article){
+	        foreach($article as $key=>$val){
+	        	$result = wp_remote_get(get_permalink($val["ID"]),$defaults);
+	        	$code =  $result['response']['code'];
+	        
+	            if($code=="404"){
+	            	$silian_num = 1;
+		            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
+		              
+		                $xml1 .= "<url>\n";
+		                $xml1 .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+		                $xml1 .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+		                $xml1 .= "<changefreq>monthly</changefreq>\n";
+		                $xml1 .= "<priority>0.9</priority>\n";
+		                $xml1 .= "</url>\n";
+		            }else{
+		               
+		                $xml1 .= "<url>\n";
+		                $xml1 .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+		                $xml1 .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+		                $xml1 .= "<changefreq>monthly</changefreq>\n";
+		                $xml1 .= "<priority>0.5</priority>\n";
+		                $xml1 .= "</url>\n";
+		              
+		            } 
+		            $html1 .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
+	            }
+	           
+	        }
+	        if($xml1){
+	        	 file_put_contents('../silian.xml',$xml1,FILE_APPEND);
+	        }
+	        if($html1){
+	        	file_put_contents('../silian.html',$html1,FILE_APPEND);
+	        }
+	        echo json_encode(['msg'=>4,'silian_num'=>$silian_num,'silian'=>$num,'page'=>$page,'percent'=>$percent]);exit;
+	    }else{
+	    	if($silian_num==1){
+	    		 $xml2 ='</urlset>';
+        		 $html2 ="</ol>\n</body>\n</html>";
+        		 file_put_contents('../silian.xml',$xml2,FILE_APPEND);
+        		 file_put_contents('../silian.html',$html2,FILE_APPEND);
+        		 update_option('seo_baidu_silian',json_encode($data));
+        		 echo json_encode(['msg'=>1]);exit;
+	    	}else{
+	    		$data = [];
+	        	update_option('seo_baidu_silian',json_encode($data));
+		        echo json_encode(['msg'=>2]);exit;
+	    	}
+	    }
+    }
+    echo json_encode(['msg'=>1]);exit;
 }
 //seo js自动推送
 function baiduseo_jszdts(){
@@ -73,11 +175,15 @@ function  baiduseo_articlepublish($post_ID){
     baiduseo_bdzhouts($urls,0,0);
     // //站长自动推送
     baiduseo_bdzzts($urls,0,0);
-    baiduseo_sitemapsc(1);
+    $seo_baidu_sitemap = get_option('seo_baidu_sitemap');
+    $sitemap = json_decode($seo_baidu_sitemap,true); 
+    if(isset($sitemap['open']) && ($sitemap['open']==1)){
+    	baiduseo_sitemapsc_1();
+    }
 }
-//sitamap自动生成
-function  baiduseo_sitemapsc($type=0){
-    global $wpdb;
+//文章生成是sitemap自动生成
+function baiduseo_sitemapsc_1(){
+	global $wpdb;
       //sitemap生成
     $sitemap = get_option('seo_baidu_sitemap');
     $sitemap = json_decode($sitemap,true);
@@ -88,59 +194,159 @@ function  baiduseo_sitemapsc($type=0){
 	//获取当前时间
 	$currnetTime= date_format($now, 'Y/m/d H:i:s');
     if(isset($sitemap['site_auto']) && ($sitemap['site_auto']==1)){
-        $data = [
-            'site_auto'=>$sitemap['site_auto'],
-            'sitemap_url'=>get_option('siteurl').'/sitemap.xml',
-            'sitemap_htmlurl'=>get_option('siteurl').'/sitemap.html',
-            'time'=>$currnetTime
-        ];
-        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post"',ARRAY_A);
-        $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
-         $xml .= "<urlset>\n";
-           $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
-        foreach($article as $key=>$val){
-            if(($key+1)==count($article)){
-             
-                $xml .= "<url>\n";
-                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-                $xml .= "<lastmod>'{$val['post_date_gmt']}'</lastmod>\n";
-                $xml .= "<changefreq>daily</changefreq>\n";
-                $xml .= "<priority>1.0</priority>\n";
-                $xml .= "</url>\n";
-            }elseif(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
-              
-                $xml .= "<url>\n";
-                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-                $xml .= "<lastmod>'{$val['post_date_gmt']}'</lastmod>\n";
-                $xml .= "<changefreq>monthly</changefreq>\n";
-                $xml .= "<priority>0.9</priority>\n";
-                $xml .= "</url>\n";
-            }else{
-               
-                $xml .= "<url>\n";
-                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-                $xml .= "<lastmod>'{$val['post_date_gmt']}'</lastmod>\n";
-                $xml .= "<changefreq>monthly</changefreq>\n";
-                $xml .= "<priority>0.5</priority>\n";
-                $xml .= "</url>\n";
-              
-            } 
-            $html .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
-           
+    	$data = [    						      			  	 	
+            'site_auto'=>$sitemap['site_auto'],      		 		     			 	  	
+            'open'=>  $sitemap['open'],         	 	  	  
+            'time'=>$currnetTime,  	   			    	 				  
+        ];    
+    	
+        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date_gmt desc',ARRAY_A);
+        for($i=1;$i<=ceil(count($article)/5000);$i++){
+        	if($i>1){
+				$j = $i-1;
+				$data['sitemap_url'][]=get_option('siteurl').'/sitemap'.$j.'.xml';      			  	        	 		
+	            $data['sitemap_htmlurl'][]=get_option('siteurl').'/sitemap'.$j.'.html';
+			}else{
+				$data['sitemap_url'][]=get_option('siteurl').'/sitemap.xml';      			  	        	 		
+	            $data['sitemap_htmlurl'][]=get_option('siteurl').'/sitemap.html';
+	            
+			}
+			 $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+	         $xml .= "<urlset>\n";
+	         $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
+	         $article2 = array_slice($article,($i-1)*5000,5000);
+	         foreach($article2 as $key=>$val){
+	            if(($key+1)==count($article2)){
+	             
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>daily</changefreq>\n";
+	                $xml .= "<priority>1.0</priority>\n";
+	                $xml .= "</url>\n";
+	            }elseif(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
+	              
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>monthly</changefreq>\n";
+	                $xml .= "<priority>0.9</priority>\n";
+	                $xml .= "</url>\n";
+	            }else{
+	               
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>monthly</changefreq>\n";
+	                $xml .= "<priority>0.5</priority>\n";
+	                $xml .= "</url>\n";
+	              
+	            } 
+	            $html .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
+	           
+	        }
+	        $xml .='</urlset>';
+	        $html .="</ol>\n</body>\n</html>";
+	        if($i>1){
+	        	$j= $i-1;
+	        	 file_put_contents('../sitemap'.$j.'.xml',$xml);
+	        	file_put_contents('../sitemap'.$j.'.html',$html);
+	        }else{
+	        	 file_put_contents('../sitemap.xml',$xml);
+	        
+	        	file_put_contents('../sitemap.html',$html);
+	        }
+	        
         }
-        $xml .='</urlset>';
-        $html .="</ol>\n</body>\n</html>";
-        file_put_contents('../sitemap.xml',$xml);
-        file_put_contents('../sitemap.html',$html);
-      
-        update_option('seo_baidu_sitemap',json_encode($data));
+	    update_option('seo_baidu_sitemap',json_encode($data));
+    }    
+}
+//sitamap自动生成
+function  baiduseo_sitemapsc($page=1){
+    global $wpdb;
+      //sitemap生成
+    $sitemap = get_option('seo_baidu_sitemap');
+    $sitemap = json_decode($sitemap,true);
+    
+    $tzs = get_option('timezone_string'); 
+	//设置时区
+	$tzobj = timezone_open($tzs); 
+	$now = date_create('now',$tzobj ); 
+	//获取当前时间
+	$currnetTime= date_format($now, 'Y/m/d H:i:s');
+    if(isset($sitemap['site_auto']) && ($sitemap['site_auto']==1)){
+    	$data = $sitemap;
+    	$data['time'] = $currnetTime;
+    	if($page == 1){
+        	$data['sitemap_url'] = [];
+        	$data['sitemap_htmlurl'] = [];
+        }
+        if($page>1){
+        	$page1 = $page-1;
+	        $data['sitemap_url'][] = get_option('siteurl'). '/sitemap'.$page1.'.xml';
+	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap'.$page1.'.html';
+        }else{
+        	 $data['sitemap_url'][] = get_option('siteurl'). '/sitemap.xml';
+	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap.html';
+        }
+        $start = 5000*($page-1);
+        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date_gmt desc limit '.$start.', 5000',ARRAY_A);
         
+        if($article){
         
-       
+	        $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+	         $xml .= "<urlset>\n";
+	           $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
+	        foreach($article as $key=>$val){
+	            if(($key+1)==count($article)){
+	             
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>daily</changefreq>\n";
+	                $xml .= "<priority>1.0</priority>\n";
+	                $xml .= "</url>\n";
+	            }elseif(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
+	              
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>monthly</changefreq>\n";
+	                $xml .= "<priority>0.9</priority>\n";
+	                $xml .= "</url>\n";
+	            }else{
+	               
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<changefreq>monthly</changefreq>\n";
+	                $xml .= "<priority>0.5</priority>\n";
+	                $xml .= "</url>\n";
+	              
+	            } 
+	            $html .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
+	           
+	        }
+	        $xml .='</urlset>';
+	        $html .="</ol>\n</body>\n</html>";
+	        if($page>1){
+        		$page1 = $page-1;
+        		 file_put_contents('../sitemap'.$page1.'.xml',$xml);
+	        	 file_put_contents('../sitemap'.$page1.'.html',$html);
+        		
+	        }else{
+	        	file_put_contents('../sitemap.xml',$xml);
+	        	file_put_contents('../sitemap.html',$html);
+	        }
+	        update_option('seo_baidu_sitemap',json_encode($data));
+	        echo json_encode(['msg'=>1,'num'=>$page,'open'=>$data['open']]);exit; 
+        }else{
+        	echo json_encode(['msg'=>0]);exit;  
+        }
+    }else{
+    	echo json_encode(['msg'=>0]);exit;
     }
-    if(!$type){
-    	 echo json_encode(['msg'=>1]);exit;
-    }
+  
    
 }
 
@@ -177,6 +383,7 @@ function baiduseo_pluginaction() {
     require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
     dbDelta( $sql );
     dbDelta( $sql1 );
+    $wpdb->query('IF seo_baidu_sl IS NULL ALTER TABLE wp_posts ADD COLUMN `seo_baidu_sl` int(10) DEFAULT 0');
 }
 
 //文章页添加天级推送
@@ -201,7 +408,7 @@ function  baiduseo_articledayset($column_name,$post_id){
 //授权
 function baiduseo_paymoney(){
 	$data =  $_SERVER['SERVER_NAME'];
-	$url = "http://wp.seohnzz.com/api/index/pay_money?url={$data}";
+	$url = "http://wp.seohnzz.com/api/index/pay_money?url={$data}&type=1";
 	$result = wp_remote_get($url);
     $content = wp_remote_retrieve_body($result);
    
@@ -300,15 +507,42 @@ function baiduseo_pltsxzhzz($type,$wsl=0){
     foreach($article as $key=>$val){
         $urls[] = get_permalink($val["ID"]);
     }
+    
     if($type==0){
-        baiduseo_bdzhouts($urls,1);
+    	$count = count($urls);
+    	if($count<2000){
+    		baiduseo_bdzhouts($urls,1);exit;
+    	}
+    	for( $i=0;$i<ceil($count/1500);$i++){
+    		$start = $i*1500;
+    		$url = array_slice($urls,$start,1500);
+    		if($i+1==ceil($count/1500)){
+    			baiduseo_bdzhouts($url,1,1,1,$count);
+    		}else{
+    			baiduseo_bdzhouts($url,1,1,0);	
+    		}
+    	}
     }elseif($type==1){
-        baiduseo_bdzzts($urls,1);
+    	$count = count($urls);
+    
+    	if($count<2000){
+    		baiduseo_bdzzts($urls,1);exit;
+    	}
+    	for( $i=0;$i<ceil($count/1500);$i++){
+    		$start = $i*1500;
+    		$url = array_slice($urls,$start,1500);
+    		
+    		if($i+1==ceil($count/1500)){
+    			baiduseo_bdzzts($url,1,1,1,$count);
+    		}else{
+    			baiduseo_bdzzts($url,1,1,0);	
+    		}
+    	}
     }
 }
 
 //天级推送提交
-function baiduseo_bddayts($urls,$post_id,$back){
+function baiduseo_bddayts($urls,$post_id){
     global $wpdb;
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
@@ -317,14 +551,14 @@ function baiduseo_bddayts($urls,$post_id,$back){
     $result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
     if(isset($res['error'])){
-        echo "<script>alert('推送失败，原因是{$res['message']}');</script>";
+        echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
     }elseif(isset($res['success'])){
         if(isset($res['not_same_site'])){
             $not_same_site = implode('\n',$res['not_same_site']);
             echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
         }elseif(isset($res['not_valid'])){
             $not_valid = implode('\n',$res['not_valid']);
-            echo "<script>alert('推送失败，原因是不合法的url:{$not_valid}');</script>";
+            echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
         }else{
         	 $tzs = get_option('timezone_string'); 
 			//设置时区
@@ -334,15 +568,15 @@ function baiduseo_bddayts($urls,$post_id,$back){
 			$currnetTime= date_format($now, 'Y/m/d H:i:s');
             $data_array=[
                 'time' => $currnetTime,
-                'post_id'=>intval($_GET['post_id']),
+                'post_id'=>intval($post_id),
                 'link' => $urls[0]
             ];
 			if($res['remain_realtime']==0){
-				echo "<script>alert('天级配额超出，请勿重复提交！');window.location.href='{$back}';</script>";
+				echo json_encode(['msg'=>"天级配额超出，请勿重复提交！",'status'=>1]);exit;
 			}else{
 				$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
 
-            	echo "<script>alert('推送成功,剩余配额：{$res['remain_realtime']}条');window.location.href='{$back}';</script>";
+            	echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_realtime']}条",'status'=>1]);exit;
 			}
             
         }
@@ -351,7 +585,7 @@ function baiduseo_bddayts($urls,$post_id,$back){
 }
 
 //周级提交
-function baiduseo_bdzhouts($urls,$type=0,$datatype=1){
+function baiduseo_bdzhouts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
      global $wpdb;
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
@@ -387,7 +621,11 @@ function baiduseo_bdzhouts($urls,$type=0,$datatype=1){
 	                $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
 	            }
                 if($type==1){
-	                $data['xzh_tsts']=$res['success_batch'];
+                	if($count>0){
+                		$data['xzh_tsts']=$count;
+                	}else{
+                		$data['xzh_tsts']=$res['success_batch'];
+                	}
 	                $data['xzh_kts']=$res['remain_batch'];
 	                $data['time']= $currnetTime;
 	                $baidu = get_option('seo_baidu_xzh_yjts');
@@ -398,7 +636,14 @@ function baiduseo_bdzhouts($urls,$type=0,$datatype=1){
 	                  add_option('seo_baidu_xzh_yjts',json_encode($data));
 	                }
 	            }
-                echo json_encode(['msg'=>"推送成功，推送成功：{$res['success_batch']}条，剩余配额：{$res['remain_batch']}条",'status'=>1]);exit;
+	            if($tishi){
+		            if($count>0){
+		            	echo json_encode(['msg'=>"推送成功，推送成功：{$count}条，剩余配额：{$res['remain_batch']}条",'status'=>1]);exit;
+		            }else{
+		            	echo json_encode(['msg'=>"推送成功，推送成功：{$res['success_batch']}条，剩余配额：{$res['remain_batch']}条",'status'=>1]);exit;
+		            }
+	            }
+                
             }
         }
     }
@@ -431,6 +676,7 @@ function  baiduseo_mainpage(){
 }
 
 function baiduseo_zhizhu($type){
+
 	global $wpdb;
 	if (strpos($type, 'googlebot') !== false){
 		$data_array['name'] ='谷歌';
@@ -454,6 +700,7 @@ function baiduseo_zhizhu($type){
 		$data_array['name'] ='头条';
 	}
 	if(isset($data_array['name'])){
+		
 		$tzs = get_option('timezone_string'); 
 		//设置时区
 		$tzobj = timezone_open($tzs); 
@@ -462,9 +709,24 @@ function baiduseo_zhizhu($type){
 		$currnetTime= date_format($now, 'Y/m/d H:i:s');
 		$http_type = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
 		$data_array['address'] = $http_type.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+		$defaults = array(
+	        'timeout' => 3,
+	        'redirection' => 3,
+	        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+	        'sslverify' => FALSE,
+	    );
+		$result = wp_remote_get($data_array['address'],$defaults);
 		$data_array['ip'] =$_SERVER['HTTP_X_FORWARDED_FOR']?$_SERVER['HTTP_X_FORWARDED_FOR']:$_SERVER['REMOTE_ADDR'];
 		$data_array['time'] = $currnetTime;
-		$data_array['type'] = $_SERVER['REDIRECT_STATUS'];
+		$data_array['type'] = $result['response']['code'];
 		$res = $wpdb->insert($wpdb->prefix."baiduseo_zhizhu",$data_array);
+	}
+}
+//计划任务
+function BaiduSEO_plan_renwu(){
+	if(isset($_GET['xzh'])){
+		baiduseo_pltsxzhzz(0);
+	}elseif($_GET['zz']){
+		baiduseo_pltsxzhzz(1);
 	}
 }

@@ -1,9 +1,9 @@
-<?php  
+﻿<?php  
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
 
-Version: 0.0.5
+Version: 0.0.6
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
@@ -16,10 +16,10 @@ if(isset($_GET['sl'])){
 	$start = ($page-1)*$limit;
 	if($_GET['sl']==1){    			 				      		  		
 		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post"',ARRAY_A);
-    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post" limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
+    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
 		$art = [];      					      	  	 	 
 		foreach($article as $key=>$val){    		 	   	    	 		  		
-			$art[$key]['num']=$key+1;      	    	    	   	 	 
+			$art[$key]['num']=$val['ID'];   	    	    	   	 	 
 			$art[$key]['title']=$val['post_title'];    	  		           	   
 			$art[$key]['link']=get_permalink($val['ID']);    	 			 		     					 	
 			$art[$key]['time']=$val['post_date'];      	 			         	  	
@@ -27,10 +27,10 @@ if(isset($_GET['sl'])){
 		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		  	  	      	  	  
 	}elseif($_GET['sl']==2){    	 	  	 	      	    	
 		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
-    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post" limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
+    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
 		$art = [];      					      	  	 	 
 		foreach($article as $key=>$val){  
-			$art[$key]['num']=$key+1;      	    	    	   	 	 
+			$art[$key]['num']=$val['ID'];      	    	    	   	 	 
 			$art[$key]['title']=$val['post_title'];   
 			$art[$key]['link']=get_permalink($val['ID']);    
 		
@@ -43,15 +43,23 @@ if(isset($_GET['sl'])){
 }else{ 
 	
 	$start = ($page-1)*$limit;
-	$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1 ',ARRAY_A);
-	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
+	$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post"',ARRAY_A);
+    $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);	
 	$art = [];       	 		         	 		
-	foreach($article as $key=>$val){      		 	      	  	 		 
-		$art[$key]['id']=$val['id'];         	        		  	 
-		$art[$key]['title'] = get_post($val['post_id'])->post_title;	 			  	    				    
-		$art[$key]['time']=$val['time'];       			        	   		
-		$art[$key]['link']=$val['link'];
-		$art[$key]['status']=	'已推送';     	     	      			 		
+	foreach($article as $key=>$val){ 
+		
+		$baidu_seo_day = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1 and  post_id='.$val['ID'],ARRAY_A);
+		$art[$key]['id']=$val['ID'];         	        		  	 
+		$art[$key]['title'] = $val['post_title'];
+		
+		$art[$key]['time']=$val['post_date_gmt'];       			        	   		
+		$art[$key]['link']=get_permalink($val['ID']);
+		if($baidu_seo_day){
+			$art[$key]['status']=	'已推送'; 
+		}else{
+			$art[$key]['status'] = '<button class="layui-btn seo_day_ts layui-btn-sm" title="'.$val['ID'].'">天级推送</td>';  
+		}
+		    	     	      			 		
 	}    			 		 	      	 	 		
 	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		 		 		        	 	 
 } 
@@ -119,7 +127,6 @@ function baiduseo_plugin_action_links ( $links) {
     $links[] = '<a href="' . admin_url( 'admin.php?page=baiduseo' ) . '">设置</a>';
     return $links;
 }
-
 //seo首页
 add_action( 'wp', 'baiduseo_mainpage' );
 //js自动推送
@@ -185,8 +192,8 @@ function baiduseo_addpages() {
     	$zz_yjts = get_option('seo_baidu_zz_yjts');
 	    $zz_yjts = json_decode($zz_yjts,true);
 	    $zz_yjts['time'] = isset($zz_yjts['time'])?$zz_yjts['time']:'暂未推送';
-	    $zz_yjts['time'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
-    	$zz_yjts['time'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
+	    $zz_yjts['zz_tsts'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
+    	$zz_yjts['zz_kts'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
     	//天级推送
     	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
 		$art = [];       	 		         	 		
@@ -215,33 +222,6 @@ function baiduseo_addpages() {
 	}
 }
 
-//文章列表添加天级提交
-add_filter( 'manage_posts_columns', 'seo_mrtpcolumns' );
-function seo_mrtpcolumns($aioseopc){
-    $aioseopc['seotitle'] = '天级推送';
-    return $aioseopc;
-}
-function  seo_ratingcolumncontent($column_name,$post_id){ 
-    global $wpdb;
-
-    $var = $wpdb -> get_var("SELECT id FROM ".$wpdb->prefix."baidu_seo_day where post_id={$post_id} and type=1");
-    if($column_name=='seotitle'){
-        if($var){
-            echo '已提交';
-        }else{
-            echo '<a style="background:#009688;padding:5px 10px;color:#fff" href="admin.php?page=baiduseo&day=1&post_id='.$post_id.'">提交</a>';
-        }
-
-    } 
-}
-add_action('manage_posts_custom_column','seo_ratingcolumncontent',10,2);
-if(isset($_GET['day']) && isset($_GET['post_id']) && ($_GET['day']==1)){
-	$url = get_permalink($_GET['post_id']);
-	$urls =explode(',',$url);
-	$back = $_SERVER["HTTP_REFERER"];
-	baiduseo_bddayts($urls,$_GET['post_id'],$back);
-}
-
 //301跳转
 $seo_301_404_url = get_option('seo_301_404_url');
 if($seo_301_404_url && (json_decode($seo_301_404_url,true)['301_url']==1)){
@@ -251,6 +231,25 @@ if($seo_301_404_url && (json_decode($seo_301_404_url,true)['301_url']==1)){
             header("location:".$http_type ."www.".$_SERVER['SERVER_NAME'].$_SERVER['REQUEST_URI']);exit;
         }
     }
+    $_zjt = $_SERVER['HTTP_HOST'];
+	
+	$_xxurl = explode(".",$_zjt);
+	$urlqz = $_xxurl[0];
+	
+	$_xxurl = array_reverse($_xxurl);
+	$urlhz = $_xxurl[1].".".$_xxurl[0];
+	$sssxxxddd = "com.cn|net.cn|org.cn|gov.cn|bj.cn|sh.cn|tj.cn|cq.cn|zj.cn|nm.cn|ln.cn|jl.cn|hl.cn|js.cn|he.cn|ah.cn|fj.cn|jx.cn|sd.cn|ha.cn|hb.cn|hn.cn|gd.cn|gx.cn|hi.cn|sx.cn";
+	$sssxxxddd = explode("|",$sssxxxddd);
+	if (in_array($urlhz,$sssxxxddd))
+	{
+	$urlhz = $_xxurl[2].".".$_xxurl[1].".".$_xxurl[0];
+	}
+	$http_type = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
+    if($_zjt==$urlhz){
+    	header("HTTP/1.1 301 Moved Permanently");
+		header('Location:'.$http_type.'www.'.$urlhz.$_SERVER['REQUEST_URI']);
+		exit();  
+    }
 }
 
 //文章发布时调用
@@ -258,16 +257,24 @@ add_action('publish_post','baiduseo_articlepublish');
 
 //插件激活时调用
 register_activation_hook(__FILE__, 'baiduseo_pluginaction');
-
 //蜘蛛
 $zhizhu = get_option('baiduseo_zhizhu');
 if($zhizhu){
 	$zhizhu = json_decode($zhizhu,true);
 	if(isset($zhizhu['auto']) && ($zhizhu['auto']==1)){
 		$useragent = strtolower($_SERVER['HTTP_USER_AGENT']);
+		
 		baiduseo_zhizhu($useragent);
 	}
 }
+
+//计划任务
+if(isset($_GET['zhou']) && isset($_GET['BaiduSEO'])){
+	BaiduSEO_plan_renwu();
+}
+
+
+	
 
 
 

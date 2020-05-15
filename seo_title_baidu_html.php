@@ -9,7 +9,7 @@
   			SEO合集插件官网：<a href="https://www.seohnzz.com">www.seohnzz.com</a> 交流QQ群：1077537009 客服QQ：1500351892
 		</blockquote>
 		<div class="layui-tab">
-		  <ul class="layui-tab-title">
+		  <ul class="layui-tab-title tab_main">
 		    <li class="layui-this">SEO首页</li>
 		    <li>百度&熊掌号</li>
 		    <li>熊掌号批量推送</li>
@@ -21,9 +21,10 @@
 		    <li>301重向&404页面</li>
 		    <li>百度收录查询</li>
 		    <li>网站蜘蛛</li>
+		    <li>死链查询</li>
 		  </ul>
 		  <div class="layui-tab-content">
-		    <div class="layui-tab-item layui-show">
+		    <div class="layui-tab-item layui-show main_list">
 		     	
               
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
@@ -70,7 +71,7 @@
 
 				
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>熊掌号信息</legend>
 				</fieldset>
@@ -103,7 +104,7 @@
 				      <input type="text" name="tokens"   autocomplete="off" placeholder="请输入token" class="layui-input" value="<?php echo $seo_baidu_xzh['tokens'] ?>">
 				    </div>
 				  </div>
-				  <div class="layui-form-item">
+				  <div class="layui-form-item" >
 				    <label class="layui-form-label">自动推送</label>
 				    <div class="layui-input-block">
 				    	<?php 
@@ -140,7 +141,7 @@
 				  </div>
 				</form>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>熊掌号批量推送</legend>
 				</fieldset>
@@ -166,12 +167,13 @@
 			  	</div>
 			    <div class="layui-form-item layui-form-text">
 				    <div class="layui-input-block">注：请在“百度&熊掌号”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
-				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $xzh_yjts['time'];?></div>
-				    <div class="layui-input-block">推送条数：<?php echo $xzh_yjts['xzh_tsts'];?>条，剩余配额：<?php echo $xzh_yjts['xzh_kts'];?>条</div>
+				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $xzh_yjts['time'];?> 推送条数：<?php echo $xzh_yjts['xzh_tsts'];?>条，剩余配额：<?php echo $xzh_yjts['xzh_kts'];?>条</div>
+				    	<div class="layui-input-block">计划任务URL：<?php echo get_option('siteurl').'?BaiduSEO=1&xzh=1&zhou=1'?></div>
+					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
 
 				  </div>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>百度站长批量推送</legend>
 				</fieldset>
@@ -197,12 +199,13 @@
 			  	</div>
 			    <div class="layui-form-item layui-form-text">
 				    <div class="layui-input-block">注：请在“百度&熊掌号”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
-				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $zz_yjts['time'];?></div>
-				    <div class="layui-input-block">推送条数：<?php echo $zz_yjts['zz_tsts'];?>条，剩余配额：<?php echo $zz_yjts['zz_kts'];?>条</div>
+				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $zz_yjts['time'];?> 推送条数：<?php echo $zz_yjts['zz_tsts'];?>条，剩余配额：<?php echo $zz_yjts['zz_kts'];?>条</div>
+				    	<div class="layui-input-block">计划任务URL：<?php echo get_option('siteurl').'?BaiduSEO=1&zz=1&zhou=1'?></div>
+					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
 
 				  </div>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>天级推送</legend>
 				  <div style="margin-top:20px;color:red">注：熊掌号推送自动提交开启以后，每当您发布文章是周级推送，天级推送需要在“所有文章”列表界面点击提交，选择您需要推送天级的文章。</div>
@@ -212,7 +215,7 @@
 				  
 				</div>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>sitemap</legend>
 				</fieldset>
@@ -222,9 +225,23 @@
 				    <label class="layui-form-label">是否开启</label>
 				    <div class="layui-input-block">
 				    	<?php if(isset($sitemap['site_auto']) && $sitemap['site_auto']==1){
-				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
+				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-filter="switchTest" lay-text="ON|OFF" checked="">';       	 			    			  			
 				    	}else{    		 	        	   			 
-				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
+				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-filter="switchTest" lay-text="ON|OFF">';     	  	 		    	  	  		
+				    	}     			  	     	 	  		 
+				    	?>
+				      	
+				    	
+				      
+				    </div>
+				  </div>
+				  <div class="layui-form-item auto_sc" <?php if(isset($sitemap['site_auto']) && $sitemap['site_auto']==1){ echo 'style="display:block"';}else{echo 'style="display:none"';}?>style="display:none">
+				    <label class="layui-form-label">自动生成</label>
+				    <div class="layui-input-block">
+				    	<?php if(isset($sitemap['open']) && $sitemap['open']==1){
+				    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
+				    	}else{    		 	        	   			 
+				    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
 				    	}     			  	     	 	  		 
 				    	?>
 				      	
@@ -235,13 +252,21 @@
 				  </div>
 				  <div class="layui-form-item">
 				  		<?php 
-				  			if(isset($sitemap['sitemap_url'])){    	  	 		      		 				
-				   		 		echo '<div class="layui-input-block">sitemap的XML地址:<a href="'. $sitemap['sitemap_url'].'" target="_blank">'.$sitemap['sitemap_url'].'</a></div>';     	     	    	       
+				  			if(isset($sitemap['sitemap_url']) && is_array($sitemap['sitemap_url'])){
+				  				echo '<div class="layui-input-block">sitemap的XML地址:';
+				  				foreach($sitemap['sitemap_url'] as $key=>$val){
+				  					echo '<div style="margin-left:50px"><a href="'. $val.'">'.$val.'</a></div>';
+				  				}
+				  				echo '</div>';
 				  			}    	   	 	       	 		 	
 				   		?>
 				   		<?php 
-				  			if(isset($sitemap['sitemap_htmlurl'])){    	 						     	      
-				   		 		echo '<div class="layui-input-block">sitemap的HTML地址:<a href="'. $sitemap['sitemap_htmlurl'].'" target="_blank">'.$sitemap['sitemap_htmlurl'].'</a></div>';     		           	  	  
+				  			if(isset($sitemap['sitemap_htmlurl']) && is_array($sitemap['sitemap_htmlurl'])){   
+				  				echo '<div class="layui-input-block">sitemap的XML地址:';
+				  				foreach($sitemap['sitemap_htmlurl'] as $key=>$val){
+				  					echo '<div style="margin-left:50px"><a href="'. $val.'">'.$val.'</a></div>';
+				  				}
+				  				echo '</div>';
 				  			}       	   	      	  			
 				   		?>
 				   		<?php 
@@ -259,7 +284,7 @@
 				  </div>
 				</form>
 		    </div>
-		     <div class="layui-tab-item">
+		     <div class="layui-tab-item main_list" >
 		     	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>robots生成</legend>
 				</fieldset>
@@ -313,7 +338,7 @@ Sitemap: </textarea>';
 				  </div>
 				</form>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>alt属性</legend>
 				</fieldset>
@@ -347,7 +372,7 @@ Sitemap: </textarea>';
 				  </div>
 				</form>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>301重向</legend>
 				</fieldset>
@@ -396,7 +421,7 @@ Sitemap: </textarea>';
 				  </div>
 				</form>
 		    </div>
-		     <div class="layui-tab-item">
+		     <div class="layui-tab-item main_list" >
 		     	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>百度收录查询</legend>
 				</fieldset>
@@ -454,7 +479,7 @@ Sitemap: </textarea>';
 				  </div>
 				</div>
 		    </div>
-		    <div class="layui-tab-item">
+		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>网站蜘蛛</legend>
 				</fieldset>
@@ -547,7 +572,68 @@ Sitemap: </textarea>';
 					<button type="button" class="layui-btn layui-btn-sm clear_log layui-btn-danger" >清除记录</button>
 					<table class="layui-hide" id="test3"></table>
 				</div>
-				
+		    </div>
+		    <div class="layui-tab-item main_list">
+				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>死链查询</legend>
+				</fieldset>
+				 
+				<form class="layui-form" action="">
+					
+				 <div class="layui-form-item" pane="">
+				    <label class="layui-form-label">每秒查询条数</label>
+				    <div class="layui-input-block">
+				      <input type="radio" name="silian" value="5" title="5条" checked="">
+				      <input type="radio" name="silian" value="10" title="10条">
+				      <input type="radio" name="silian" value="30" title="30条" >
+				    </div>
+				  </div>
+				  <div class="layui-form-item">
+				    <label class="layui-form-label">是否开启</label>
+				    <div class="layui-input-block">
+				    	<?php if(isset($silian['site_auto']) && $silian['site_auto']==1){
+				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
+				    	}else{    		 	        	   			 
+				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
+				    	}     			  	     	 	  		 
+				    	?>
+				      	
+				    	
+				      
+				    </div>
+				    <span>注：死链查询得到的地址需要提交给百度站长，如果没有得到死链证明网站质量非常不错，无需提交死链地址给百度站长。</span>
+				  </div>
+				  <div class="layui-progress layui-progress-big silian_solid" lay-showpercent="true" style="display:none">
+				  
+						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo1">
+						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+						</div>
+					</div>
+				  <div class="layui-form-item">
+				  		<?php 
+				  			if(isset($silian['silian_url'])){    	  	 		      		 				
+				   		 		echo '<div class="layui-input-block">死链的XML地址:<a href="'. $silian['silian_url'].'">'.$silian['silian_url'].'</a></div>';     	     	    	       
+				  			}    	   	 	       	 		 	
+				   		?>
+				   		<?php 
+				  			if(isset($silian['silian_htmlurl'])){    	 						     	      
+				   		 		echo '<div class="layui-input-block">死链的HTML地址:<a href="'. $silian['silian_htmlurl'].'">'.$silian['silian_htmlurl'].'</a></div>';     		           	  	  
+				  			}       	   	      	  			
+				   		?>
+				   		<?php 
+				  			if(isset($silian['time'])){    	 	    	     	 	  		
+				   		 		echo '<div class="layui-input-block">生成时间:<a href="'. $silian['time'].'">'.$silian['time'].'</a></div>';     	 					     		   		
+				  			}     	   	 	    	 		 		 
+				   		?>
+				  </div>
+				  <div class="layui-form-item">
+				    <div class="layui-input-block">
+				    	<input type="hidden" name="BaiduSEO" value="14">
+				    	
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo14">保存</button>
+				    </div>
+				  </div>
+				</form>
 		    </div>
 		  </div>
 		</div>
@@ -635,11 +721,31 @@ Sitemap: </textarea>';
 		</script>
 		<script>
 		jQuery(document).ready(function($){
-			layui.use(['form', 'layedit', 'laydate','laypage','layer','table'], function(){
+			layui.use(['form', 'layedit', 'laydate','laypage','layer','table','element'], function(){
 			  var form = layui.form
 			  ,layer = layui.layer
 			  ,laypage = layui.laypage
-			  ,table = layui.table;
+			  ,table = layui.table
+			  ,element= layui.element;
+				
+				$(".tab_main li").click(function(){
+				  	var picTabNum = $(this).index();
+				  	sessionStorage.setItem("picTabNum",picTabNum);
+				  });
+				  $(function(){
+				  	var getPicTabNum = sessionStorage.getItem("picTabNum");
+				  	$(".tab_main li").eq(getPicTabNum).addClass("layui-this").siblings().removeClass("layui-this");
+				  	$(".layui-tab-content>div.main_list").eq(getPicTabNum).addClass("layui-show").siblings().removeClass("layui-show");
+				  })
+				  
+				   //监听指定开关
+			  form.on('switch(switchTest)', function(data){
+			  	if(this.checked){
+			  		$('.auto_sc').css('display','block');	
+			  	}else{
+			  		$('.auto_sc').css('display','none');
+			  	}
+			  })
 
 			  table.render({
 			    elem: '#test'
@@ -652,13 +758,12 @@ Sitemap: </textarea>';
 			      ,{field:'status', title: '操作', minWidth: 150}
 			    ]]
 			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
-			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
 			      //,curr: 5 //设定初始在第 5 页
 			      ,groups: 10 //只显示 1 个连续页码
 			      ,first: false //不显示首页
 			      ,last: false //不显示尾页  
-			      ,limit:35
-			      
+			      ,limit:35,
 			    }
 
 			  });
@@ -668,14 +773,14 @@ Sitemap: </textarea>';
 			    elem: '#test1'
 			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=2' );?>"
 			    ,cols: [[
-			      {field:'num', width:100, title: '序号', sort: true}
+			      {field:'num', width:100, title: 'ID', sort: true}
 			       ,{field:'title', width:250, title: '标题'}
 			      ,{field:'link',width:250,  title: '链接'}
 			      ,{field:'time',width:250,  title: '时间'}
 			    
 			    ]]
 			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
-			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
 			      //,curr: 5 //设定初始在第 5 页
 			      ,groups: 10 //只显示 10个连续页码
 			      ,first: false //不显示首页
@@ -689,13 +794,13 @@ Sitemap: </textarea>';
 				    elem: '#test2'
 				    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&table=1&sl=1' );?>"
 				    ,cols: [[
-				       {field:'num', width:100, title: '序号', sort: true}
+				       {field:'num', width:100, title: 'ID', sort: true}
 				      ,{field:'title',width:250, title: '标题'}
 				      ,{field:'link', width:250,title: '链接'}
 				      ,{field:'time', title: '时间',width:250}
 				    ]]
 				    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
-				      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+				      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
 				      //,curr: 5 //设定初始在第 5 页
 				      ,groups: 10 //只显示 1 个连续页码
 				      ,first: false //不显示首页
@@ -717,7 +822,7 @@ Sitemap: </textarea>';
 			      ,{field:'type', title: '状态码',width:250}
 			    ]]
 			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
-			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
 			      //,curr: 5 //设定初始在第 5 页
 			      ,groups: 10 //只显示 1 个连续页码
 			      ,first: false //不显示首页
@@ -741,7 +846,7 @@ Sitemap: </textarea>';
 			      ,{field:'type', title: '状态码',width:250}
 			    ]]
 			    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
-			      layout: [  'prev', 'page', 'next', 'skip'] //自定义分页布局
+			      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
 			      //,curr: 5 //设定初始在第 5 页
 			      ,groups: 10 //只显示 1 个连续页码
 			      ,first: false //不显示首页
@@ -782,13 +887,7 @@ Sitemap: </textarea>';
 			 
 			  	
 			  })
-			  //监听指定开关
-			  form.on('switch(switchTest)', function(data){
-			    layer.msg('开关checked：'+ (this.checked ? 'true' : 'false'), {
-			      offset: '6px'
-			    });
-			    layer.tips('温馨提示：请注意开关状态的文字可以随意定义，而不仅仅是ON|OFF', data.othis)
-			  });
+
 			  
 			  //监听提交
 			  form.on('submit(demo1)', function(data){
@@ -801,6 +900,7 @@ Sitemap: </textarea>';
 			  		success:function(data){
 			  			if(data.msg==1){
 			  				layer.alert('保存成功');
+			  				
 			  			}else{
 			  				layer.msg('保存失败，请刷新后重试');
 			  			}
@@ -879,16 +979,45 @@ Sitemap: </textarea>';
 			    return false;
 			  });
 			  form.on('submit(demo5)', function(data){
-			  	$.ajax({
-			  		url:'',
-			  		data:{data:JSON.stringify(data.field)},
-			  		type:'post',
-			  		dataType:'json',
-			  		success:function(data){
-			  			if(data.msg==1){
-			  				layer.alert('操作成功');
-			  				location.reload();
-			  			}else if(data.msg==3){
+			  		
+			  		if(data.field.close==undefined){
+			  			if(data.field.open==undefined){
+			  				sitemap_cat(0,1,0);
+			  			}else{
+			  				sitemap_cat(0,1,1);
+			  			}
+			  		
+			  		}else{
+			  			if(data.field.open==undefined){
+			  				
+			  				sitemap_cat(1,1,0);
+			  			}else{
+			  			
+			  				sitemap_cat(1,1,1);
+			  			}
+			  			
+			  		}
+				    return false;
+			  });
+			  function sitemap_cat(data_list,num,open){
+			  
+			  	if(data_list){
+			  		if(open){
+			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+',"open":'+open+'}' ;
+			  		}else{
+			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+'}' ;
+			  		}
+			  	}else{
+			  		var data_local = '{"BaiduSEO":"5","page":'+num+'}';
+			  	}
+        		$.ajax({
+	        		url:'',
+	        		type:'post',
+	        		data:{data:data_local},
+	        		dataType: 'json',
+	        		success:function(data){
+	        			var clock1='';
+	        			if(data.msg==3){
 			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
 							  btn: ['确定','取消'] //按钮
 							}, function(){
@@ -896,13 +1025,23 @@ Sitemap: </textarea>';
 							}, function(){
 							  
 							});	
-			  			}else{
-			  				layer.msg('操作失败，请刷新后重试');
-			  			}
-			  		}
-			  	})
-			    return false;
-			  });
+	        			}else if(data.msg==1){
+	        				var no=++data.num;
+						
+	        				var clock1 = setInterval(sitemap_cat(1,no,data.open), 10); 
+	        			}else{
+	        				if(typeof(clock1) == undefined ){
+								
+	        				}else{
+	        					clearInterval(clock1);
+	        				}
+							layer.msg('操作成功');
+							location.reload();
+	        			}
+	        			
+	        		}
+	        	})
+			  }
 			  form.on('submit(demo6)', function(data){
 			  	$.ajax({
 			  		url:'',
@@ -911,7 +1050,7 @@ Sitemap: </textarea>';
 			  		dataType:'json',
 			  		success:function(data){
 			  			if(data.msg==1){
-			  				layer.alert('操作成功');
+			  				layer.msg('操作成功');
 			  				location.reload();
 			  			}else if(data.msg==3){
 			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
@@ -953,27 +1092,42 @@ Sitemap: </textarea>';
 			    return false;
 			  });
 			  form.on('submit(demo8)', function(data){
-			  	$.ajax({
-			  		url:'',
-			  		data:{data:JSON.stringify(data.field)},
-			  		type:'post',
-			  		dataType:'json',
-			  		success:function(data){
-			  			if(data.msg==1){
-			  				layer.alert('操作成功');
-			  			}else if(data.msg==3){
-			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-							  btn: ['确定','取消'] //按钮
-							}, function(){
-							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-							}, function(){
-							  
-							});
-			  			}else{
-			  				layer.msg('操作失败，请刷新后重试');
-			  			}
-			  		}
-			  	})
+			  	if(data.field.close!=undefined){
+				  	layer.confirm('警告：请谨慎该操作，301重向是将不含WWW的地址转向WWW，如果服务器环境已经配置请勿开启该功能，会造成多重跳转。', {
+					  btn: ['确定','取消'] //按钮
+					}, function(){
+						$.ajax({
+					  		url:'./main.php',
+					  		data:{data:JSON.stringify(data.field)},
+					  		type:'post',
+					  		dataType:'json',
+					  		success:function(data){
+					  			if(data.msg==1){
+					  				layer.alert('操作成功');
+					  			}else{
+					  				layer.msg('操作失败，请刷新后重试');
+					  			}
+					  		}
+					  	})
+					}, function(){
+					  	location.reload()
+					});
+			  	}else{
+			  			$.ajax({
+					  		url:'./main.php',
+					  		data:{data:JSON.stringify(data.field)},
+					  		type:'post',
+					  		dataType:'json',
+					  		success:function(data){
+					  			if(data.msg==1){
+					  				layer.alert('操作成功');
+					  			}else{
+					  				layer.msg('操作失败，请刷新后重试');
+					  			}
+					  		}
+					  	})
+			  	}
+			  	
 			    return false;
 			  });
 			  form.on('submit(demo12)', function(data){
@@ -1000,6 +1154,67 @@ Sitemap: </textarea>';
 			  	})
 			    return false;
 			  });
+			    form.on('submit(demo14)', function(data){
+			    	
+			    	var silian = data.field.silian
+			    	$('.silian_solid').css('display','block');
+			  		if(data.field.close==undefined){
+			  			
+			  			silian_cat(0,1,silian);
+			  		}else{
+			  			silian_cat(1,1,silian);
+			  		}
+				    return false;
+			  });
+			   
+			  function silian_cat(data_list,num,silian,silian_num=0){
+			  	if(data_list){
+			  	
+			  			var data_local = '{"BaiduSEO":"14","close":1,"page":'+num+',"silian":'+silian+',"silian_num":'+silian_num+'}' ;
+			  	
+			  	}else{
+			  		var data_local = '{"BaiduSEO":"14","page":'+num+',"silian":'+silian+',"silian_num":'+silian_num+'}';
+			  	}
+			  	
+        		$.ajax({
+	        		url:'',
+	        		type:'post',
+	        		data:{data:data_local},
+	        		dataType: 'json',
+	        		success:function(data){
+
+	        			var clock2='';
+	        			if(data.msg==4){
+	        				var no=++data.page;
+	        			
+							element.progress('demo1', data.percent);
+	        				var clock2 = setInterval(silian_cat(1,no,data.silian,data.silian_num), 10); 
+	        			}else if(data.msg==2){
+	        				
+	        				layer.alert('恭喜您！网站未发现死链,无需开启',function(){
+								location.reload()
+							});
+						}else if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+							  
+							});
+	        			}else if(data.msg==1){
+	        				if(typeof(clock2) == undefined ){
+								
+	        				}else{
+	        					clearInterval(clock2);
+	        				}
+							layer.alert('操作成功');
+							location.reload();
+	        			}
+	        			
+	        		}
+	        	})
+			  }
 			  $('.plts_xzh').click(function(){
 
 			  	$.ajax({
@@ -1018,8 +1233,11 @@ Sitemap: </textarea>';
 							});
 	        			}else if(data.status){
 	        				if(data.msg){
-	        					layer.alert(data.msg);
+	        					layer.alert(data.msg,function(){
+	        						location.reload()
+	        					});
 	        				}
+	        				
 	        			}else{
 	        				if(data.msg){
 	        					layer.msg(data.msg);
@@ -1047,8 +1265,11 @@ Sitemap: </textarea>';
 							});
 	        			}else if(data.status){
 		        				if(data.msg){
-		        					layer.alert(data.msg);
+		        					layer.alert(data.msg,function(){
+		        						location.reload()
+		        					});
 		        				}
+		        				
 		        			}else{
 		        				if(data.msg){
 		        					layer.msg(data.msg);
@@ -1076,7 +1297,7 @@ Sitemap: </textarea>';
 								});
 		        			}else if(data.status){
 		        				if(data.msg){
-		        					layer.alert(data.msg);
+		        					layer.msg(data.msg);
 		        				}
 		        				location.reload()
 		        			}else{
@@ -1095,7 +1316,7 @@ Sitemap: </textarea>';
 		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","wsl":"1"}'},
 		        		dataType: 'json',
 		        		success:function(data){
-		        			if(data.msg==3){
+		        		if(data.msg==3){
 			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
 							  btn: ['确定','取消'] //按钮
 							}, function(){
@@ -1104,15 +1325,16 @@ Sitemap: </textarea>';
 							  
 							});
 	        			}else if(data.status){
-		        				if(data.msg){
-		        					layer.alert(data.msg);
-		        				}
-		        				location.reload()
-		        			}else{
-		        				if(data.msg){
-		        					layer.msg(data.msg);
-		        				}
-		        			}
+	        				if(data.msg){
+	        					layer.alert(data.msg);
+	        					
+	        				}
+		        			location.reload()	
+	        			}else{
+	        				if(data.msg){
+	        					layer.msg(data.msg);
+	        				}
+	        			}
 		        			
 		        		}
 		        	})
@@ -1125,18 +1347,18 @@ Sitemap: </textarea>';
 		        		dataType: 'json',
 		        		success:function(data){
 		        			if(data.msg==3){
-			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-							  btn: ['确定','取消'] //按钮
-							}, function(){
-							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-							}, function(){
-							  
-							});
-	        			}else if(data.status){
-		        				if(data.msg){
-		        					layer.alert(data.msg);
-		        				}
-		        				location.reload()
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+			        				if(data.msg){
+			        					layer.alert(data.msg);
+			        				}
+			        				location.reload()
 		        			}else{
 		        				if(data.msg){
 		        					layer.msg(data.msg);

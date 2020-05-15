@@ -1,14 +1,14 @@
 ﻿=== 百度站长SEO合集 ===
 Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
-Tags: baidu, 百度, 百度站长平台, baiduseo, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
+Tags: baidu, 百度, 百度站长平台, baiduseo, , 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.0.5
+Stable tag: 0.0.6
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-含百度站长、熊掌号、百度地图sitemap、网站蜘蛛、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+含百度站长、熊掌号、百度地图sitemap、网站蜘蛛、robots、图片alt标签、天级推送、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
 == Description ==
 seo合集插件包括百度站长、熊掌号、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。后续功能关键词排名、MIP等相关SEO功能逐步完善开发中。
 
@@ -142,6 +142,17 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 8. 查询收录及一键推送未收录到站长&熊掌号
 
 == Changelog ==
+= 0.0.6 =
+*增加死链查询
+*增加宝塔定时
+*增加已收录条数，蜘蛛状态条数
+*优化百度查询
+*优化批量推送
+*优化页面跳转问题
+*优化robots.txt的生成
+*修复部分主题冲突问题*修复ID排序问题
+*修复站长&熊掌号批量推送限制问题
+*修复蜘蛛状态问题
 = 0.0.5 =
 *增加网站蜘蛛统计图
 = 0.0.4 =

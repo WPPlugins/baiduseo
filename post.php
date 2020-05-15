@@ -1,5 +1,4 @@
 <?php
-
 if(isset($_POST['data'])){    	   				    		  		 	
     $pay = baiduseo_paymoney();							      			  		
 	$data = json_decode($_POST['data'],true);     		  			      				 	
@@ -69,22 +68,37 @@ if(isset($_POST['data'])){
 				if(!$pay){
 					 echo json_encode(['msg'=>3]);exit; 
 				} 
+			
 				$sitemap = get_option('seo_baidu_sitemap');
-				if(isset($data['close'])){      		   	      	 	   
 				
+				$sitemap = json_decode($sitemap,true);
+				if(isset($data['close'])){  
+					if(is_array($sitemap)){
+						$seo_baidu_sitemap =$sitemap;
+					}
+					if(isset($data['open'])){
+						$seo_baidu_sitemap['open'] =1;
+					}else{
+						$seo_baidu_sitemap['open'] =0;
+					}
 					
 		            $seo_baidu_sitemap['site_auto'] = 1;
+		            if($sitemap){
+			            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
+			        }else{
+			            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
+			        }
 		           	 	  	      		 	 	 	
 				}else{    		  				    		  	   
 		            $seo_baidu_sitemap['site_auto'] = 0;
-		            		 	     	 			 	 
+		            if($sitemap){
+			            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
+			        }else{
+			            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
+			        }		 	     	 			 	 
 				}     
-		        if($sitemap){
-		            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
-		        }else{
-		            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
-		        }
-		        var_dump(baiduseo_sitemapsc());exit;     		 	      	  	    
+				
+		        baiduseo_sitemapsc($data['page']);exit;     		 	      	  	    
 				break;    						 	       			  
 			case 6: 
 				if(!$pay){
@@ -459,11 +473,9 @@ if(isset($_POST['data'])){
             	if(!$pay){
 					 echo json_encode(['msg'=>3]);exit; 
 				} 
-                $url = get_permalink($_GET['post_id']);
+                $url = get_permalink($data['id']);
 		        $urls =explode(',',$url);
-		        $back = $_SERVER["HTTP_REFERER"];
-		        
-		        baiduseo_bddayts($urls,$_GET['post_id'],$back);    	 	 	 		     	    		
+		        baiduseo_bddayts($urls,$data['id']);exit;  	 	 	 		     	    		
     		 					    		 	    
                 break; 
             case 12:
@@ -490,6 +502,28 @@ if(isset($_POST['data'])){
 				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
 
 				echo json_encode(['msg'=>1]);exit; 
+				break;
+			case 14:
+				if(!$pay){
+					 echo json_encode(['msg'=>3]);exit; 
+				} 
+				$silian = get_option('seo_baidu_silian');
+				if(isset($data['close'])){ 
+					if($silian){
+						update_option('seo_baidu_silian',json_encode(['site_auto'=>1]));
+						
+					}else{
+						add_option('seo_baidu_silian',json_encode(['site_auto'=>1]));	
+					}
+				}else{    		  				    		  	   
+					if($silian){
+						update_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
+					}else{
+						add_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
+					
+					}       		 	     	 			 	 
+				}         	 	    	      	
+				baiduseo_siliansc($data['page'],$data['silian'],$data['silian_num']);exit;  
 				break;
 		}     		   		     		 	   
 	}        				    	 					 
