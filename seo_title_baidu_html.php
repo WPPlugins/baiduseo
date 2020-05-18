@@ -14,7 +14,7 @@
 		    <li>百度&熊掌号</li>
 		    <li>熊掌号批量推送</li>
 		    <li>百度站长批量推送</li>
-		    <li>天级记录</li>
+		    <li>天级/快速</li>
 		    <li>sitemap</li>
 		    <li>rotbots生成</li>
 		    <li>alt属性</li>
@@ -114,7 +114,7 @@
 				      
 				    </div>
 				  </div>
-				 <div class="layui-form-item layui-form-text">
+				 <div class="layui-form-item layui-form-text" style="display:none">
 				    <label class="layui-form-label">自动推送的js</label>
 				    <div class="layui-input-block">
 				      <textarea placeholder="请输入自动推送的js" class="layui-textarea" name="js_zd"><?php echo $seo_baidu_xzh['js_zd']; ?></textarea>
@@ -160,6 +160,22 @@
 				  </div>
 				</form>
 				<div class="layui-form-item layui-form-text" style='border-top:1px solid #000;padding:20px 0px;border-bottom:1px solid #000;'>
+					<form class="layui-form" action="" onsubmit="return false">
+					<div class="layui-form-item" pane="">
+					    <label class="layui-form-label">每秒推送条数</label>
+					    <div class="layui-input-block">
+					      <input type="radio" name="xzh_num" value="200" title="200条" checked="">
+					      <input type="radio" name="xzh_num" value="300" title="300条">
+					      <input type="radio" name="xzh_num" value="500" title="500条" >
+					    </div>
+					  </div>
+					 </form>
+					 <div class="layui-progress layui-progress-big xzh_solid" lay-showpercent="true" style="display:none">
+				  
+						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
+						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+						</div>
+					</div>
 			  		<div class="layui-input-block"><button type="button" class="layui-btn plts_xzh">一键推送</button></div>
 			  	</div>
 			    <div class="layui-form-item layui-form-text">
@@ -192,6 +208,22 @@
 				  </div>
 				</form>
 				<div class="layui-form-item layui-form-text" style='border-top:1px solid #000;padding:20px 0px;border-bottom:1px solid #000;'>
+					<form class="layui-form" action="" onsubmit="return false">
+					<div class="layui-form-item" pane="">
+					    <label class="layui-form-label">每秒推送条数</label>
+					    <div class="layui-input-block">
+					      <input type="radio" name="zz_num" value="200" title="200条" checked="">
+					      <input type="radio" name="zz_num" value="300" title="300条">
+					      <input type="radio" name="zz_num" value="500" title="500条" >
+					    </div>
+					  </div>
+					 </form>
+					 <div class="layui-progress layui-progress-big zz_solid" lay-showpercent="true" style="display:none">
+				  
+						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
+						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+						</div>
+					</div>
 			  		<div class="layui-input-block"><button type="button" class="layui-btn plts_zz">一键推送</button></div>
 			  	</div>
 			    <div class="layui-form-item layui-form-text">
@@ -204,8 +236,8 @@
 		    </div>
 		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>天级推送</legend>
-				  <div style="margin-top:20px;color:red">注：熊掌号推送自动提交开启以后，每当您发布文章是周级推送，天级推送需要在“所有文章”列表界面点击提交，选择您需要推送天级的文章。</div>
+				  <legend>天级/快速</legend>
+				  
 				</fieldset>
 					<div class="layui-form">
 					<div class="layui-tab">
@@ -291,7 +323,7 @@
 				   		?>
 				   		<?php 
 				  			if(isset($sitemap['sitemap_htmlurl']) && is_array($sitemap['sitemap_htmlurl'])){   
-				  				echo '<div class="layui-input-block">sitemap的XML地址:';
+				  				echo '<div class="layui-input-block">sitemap的HTML地址:';
 				  				foreach($sitemap['sitemap_htmlurl'] as $key=>$val){
 				  					echo '<div style="margin-left:50px"><a href="'. $val.'">'.$val.'</a></div>';
 				  				}
@@ -390,7 +422,7 @@ Sitemap: </textarea>';
 			
 				  <div class="layui-form-item">
 				   		<div class="layui-input-block">主要是利于网站优化的一种，因为图片没有Alt标签会被搜索引擎对网站减分降低权重，因为我们不可能每个图片都可以去添加Alt标签，所以该功能可以大大降低人工成本，将Alt标签自动读取标题及相关的关键词，可以批量优化，减少人工添加的烦恼，从而提升网站权重。</div>
-				   		<div class="layui-input-block" style="color:red">（注意：atl标签开启后改变的是文章内img图片,缩略图是因主题影响无法添加alt标签）</div>
+				   		<div class="layui-input-block" style="color:red">（注意：atl标签开启后改变的是文章内img图片,缩略图是因主题影响无法添加alt标签，如果您有特殊要求可以联系客服人工处理。）</div>
 				   		
 				  </div>
 				  <div class="layui-form-item">
@@ -464,7 +496,39 @@ Sitemap: </textarea>';
 				</div>
 				<blockquote class="layui-elem-quote layui-text">
   					<button type="button" class="layui-btn seo_sl_cat">查询</button>
+  					<form class="layui-form" action="" onsubmit="return false">
+					<div class="layui-form-item" pane="">
+					    <label class="layui-form-label">每秒推送条数</label>
+					    <div class="layui-input-block">
+					      <input type="radio" name="wsl_xzh_num" value="200" title="200条" checked="">
+					      <input type="radio" name="wsl_xzh_num" value="300" title="300条">
+					      <input type="radio" name="wsl_xzh_num" value="500" title="500条" >
+					    </div>
+					  </div>
+					 </form>
+					 <div class="layui-progress layui-progress-big wsl_xzh_solid" lay-showpercent="true" style="display:none">
+				  
+						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
+						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+						</div>
+					</div>
 				    <button type="button" class="layui-btn layui-btn-normal wsl_plts_xzh">一键推送未收录到熊掌号</button>
+				    <form class="layui-form" action="" onsubmit="return false">
+					<div class="layui-form-item" pane="">
+					    <label class="layui-form-label">每秒推送条数</label>
+					    <div class="layui-input-block">
+					      <input type="radio" name="wsl_zz_num" value="200" title="200条" checked="">
+					      <input type="radio" name="wsl_zz_num" value="300" title="300条">
+					      <input type="radio" name="wsl_zz_num" value="500" title="500条" >
+					    </div>
+					  </div>
+					 </form>
+					 <div class="layui-progress layui-progress-big wsl_zz_solid" lay-showpercent="true" style="display:none">
+				  
+						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
+						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+						</div>
+					</div>
 				    <button type="button" class="layui-btn layui-btn-warm wsl_plts_zz">一键推送未收录到百度站长</button>
 				</blockquote>
 				<div class="layui-tab">
@@ -530,6 +594,7 @@ Sitemap: </textarea>';
 				    </div>
 				  </div>
 				</form>
+				
 				<div style="clear:both;line-height:40px">
 					<div style="width:8%;float:left;vertical-align:middle;">百度(<?php echo $baidu; ?>):</div>
 					<div class="layui-progress" style="width:92%;float:left;top:17px">
@@ -575,6 +640,20 @@ Sitemap: </textarea>';
 					</div>
 				</div>
 				<div style="clear:both;"></div>
+				<div class="layui-form" style="margin:20px 0px">
+				 <div class="layui-inline">
+				      <label class="layui-form-label">开始日期</label>
+				      <div class="layui-input-inline">
+				        <input type="text" class="layui-input" name="start" id="test7" placeholder="yyyy-MM-dd">
+				      </div>
+			    </div>
+			     <div class="layui-inline">
+			      <label class="layui-form-label">结束日期</label>
+			      <div class="layui-input-inline">
+			        <input type="text" class="layui-input" name="end" id="test8" placeholder="yyyy-MM-dd">
+			      </div>
+			    </div>
+			    </div>
 				<div class="layui-form">
 					<button type="button" class="layui-btn layui-btn-sm zhizhu" data-type="0">所有记录</button>
 					<button type="button" class="layui-btn layui-btn-sm zhizhu layui-btn-primary" data-type="1">百度</button>
@@ -674,6 +753,7 @@ Sitemap: </textarea>';
 					    <div class="layui-input-block">
 					      <p style="margin-top:20px">关键词排名监控，请提交你需要查询及监控的关键词。（只能查询及监控前50名的关键词，关键词添加以后需要等待5-15分钟后查看排名）</p>
 					      <p>目前只能监控电脑版，手机版及其他搜索引擎正在逐步开发中。</p>
+					      <p style="color:red">提示：关键词每次添加一个</p>
 					    </div>
 					 </div>
 				
@@ -783,6 +863,56 @@ Sitemap: </textarea>';
 			  ,laypage = layui.laypage
 			  ,table = layui.table
 			  ,element= layui.element;
+			  var laydate = layui.laydate;
+  
+			  //常规用法
+			  laydate.render({
+			    elem: '#test7'
+			     ,type: 'datetime'
+			  });
+			   laydate.render({
+			    elem: '#test8'
+			     ,type: 'datetime'
+			     ,done: function(value, date, endDate){
+			     	console.log(value);
+			     	
+						$('.zhizhu').each(function(){
+							var str =$(this).attr('class');
+							
+							if(str.indexOf('layui-btn-primary')=='-1'){
+								
+								var type = $(this).attr('data-type');
+								var start = $('input[name="start"]').val();
+					  			var end = value;
+					  
+					  	table.render({
+					    elem: '#test3'
+					    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1&table=1&baiduseo=1' );?>&type="+type+'&start='+start+'&end='+end
+					    ,cols: [[
+					       {field:'id', width:100, title: 'ID', sort: true}
+					      ,{field:'name',width:250, title: '蜘蛛名称'}
+					      ,{field:'time', width:250,title: '抓取时间'}
+					      ,{field:'address', title: '抓取地址',width:250}
+					      ,{field:'num', title: '抓取次数',width:250}
+					      ,{field:'type', title: '状态码',width:250}
+					    ]]
+					    ,page: { //支持传入 laypage 组件的所有参数（某些参数除外，如：jump/elem） - 详见文档
+					      layout: [  'prev', 'page', 'next', 'skip','count'] //自定义分页布局
+					      //,curr: 5 //设定初始在第 5 页
+					      ,groups: 10 //只显示 1 个连续页码
+					      ,first: false //不显示首页
+					      ,last: false //不显示尾页  
+					      ,limit:35
+					    }
+					  });
+							}
+								
+							
+						})
+					
+					  	
+				}
+			  });
 				var jia =0;
 				$('.jiahao').click(function(){
 					var keywords = $('input[name="keyword"]').val();
@@ -974,13 +1104,18 @@ Sitemap: </textarea>';
 			      ,limit:35
 			    }
 			  });
+			  
+
+			  
 			  $('.zhizhu').click(function(){
 			  	$(this).removeClass('layui-btn-primary');
 			  	$(this).siblings('button').addClass('layui-btn-primary');
+			  	var start = $('input[name="start"]').val();
+			  	var end = $('input[name="end"]').val();
 			  	var type = $(this).attr('data-type');
 			  	 table.render({
 			    elem: '#test3'
-			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1' );?>&type="+type
+			    ,url:"<?php echo  admin_url( 'admin.php?page=baiduseo&zhizhu=1&table=1&baiduseo=1' );?>&type="+type+'&start='+start+'&end='+end
 			    ,cols: [[
 			       {field:'id', width:100, title: 'ID', sort: true}
 			      ,{field:'name',width:250, title: '蜘蛛名称'}
@@ -1360,69 +1495,88 @@ Sitemap: </textarea>';
 	        	})
 			  }
 			  $('.plts_xzh').click(function(){
-
-			  	$.ajax({
-	        		url:'',
-	        		type:'post',
-	        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10"}'},
-	        		dataType: 'json',
-	        		success:function(data){
-	        			if(data.msg==3){
-			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-							  btn: ['确定','取消'] //按钮
-							}, function(){
-							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-							}, function(){
-							  
-							});
-	        			}else if(data.status){
-	        				if(data.msg){
-	        					layer.alert(data.msg,function(){
-	        						location.reload()
-	        					});
-	        				}
-	        				
-	        			}else{
-	        				if(data.msg){
-	        					layer.msg(data.msg);
-	        				}
-	        			}
-	        			
-	        		}
-	        	
-	        	})
+				var page = $('input[name="xzh_num"]:checked').val();
+				$('.xzh_solid').css('display','block');
+				xzh_plts(1,element,page);
+			  	
 			  })
-			  	$('.plts_zz').click(function(){
-				  	$.ajax({
+			  	function xzh_plts(num,element,page,shyu=0,wsl=0){
+		        	$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"zz","BaiduSEO":"10"}'},
+		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'"}'},
 		        		dataType: 'json',
 		        		success:function(data){
+		        			var clo='';
 		        			if(data.msg==3){
-			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-							  btn: ['确定','取消'] //按钮
-							}, function(){
-							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-							}, function(){
-							  
-							});
-	        			}else if(data.status){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+		        					var no=++data.num;
+	        			
+						 			element.progress('demo', data.percent);
+	        						var clo = setInterval(xzh_plts(no,element,page,data.shyu,wsl), 10); 
+		        				
+		        			}else{
 		        				if(data.msg){
 		        					layer.alert(data.msg,function(){
 		        						location.reload()
 		        					});
 		        				}
+		        			}
+		        			
+		        		}
+		        	
+		        	})
+     
+        		} 
+        	$('.plts_zz').click(function(){
+				var page = $('input[name="zz_num"]:checked').val();
+				$('.zz_solid').css('display','block');
+				zz_plts(1,element,page);
+			  	
+			  })
+			  	function zz_plts(num,element,page,shyu=0,wsl=0){
+		        	$.ajax({
+		        		url:'',
+		        		type:'post',
+		        		data:{data:'{"plts":"1","type":"zz","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'"}'},
+		        		dataType: 'json',
+		        		success:function(data){
+		        			var clo='';
+		        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+		        					var no=++data.num;
+	        			
+						 			element.progress('demo', data.percent);
+	        						var clo = setInterval(zz_plts(no,element,page,data.shyu,wsl), 10); 
 		        				
 		        			}else{
 		        				if(data.msg){
-		        					layer.msg(data.msg);
+		        					layer.alert(data.msg,function(){
+		        						location.reload()
+		        					});
 		        				}
 		        			}
 		        			
 		        		}
+		        	
 		        	})
-			  	})
+     
+        		} 
+			  
 			  	$('body').on('click','.seo_day_ts',function(){
 			  		var id=$(this).attr('title');
 				  	$.ajax({
@@ -1454,63 +1608,14 @@ Sitemap: </textarea>';
 		        	})
 			  	})
 			  	$('.wsl_plts_xzh').click(function(){
-			  		$.ajax({
-		        		url:'',
-		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","wsl":"1"}'},
-		        		dataType: 'json',
-		        		success:function(data){
-		        		if(data.msg==3){
-			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-							  btn: ['确定','取消'] //按钮
-							}, function(){
-							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-							}, function(){
-							  
-							});
-	        			}else if(data.status){
-	        				if(data.msg){
-	        					layer.alert(data.msg);
-	        					
-	        				}
-		        			// location.reload()	
-	        			}else{
-	        				if(data.msg){
-	        					layer.msg(data.msg);
-	        				}
-	        			}
-		        			
-		        		}
-		        	})
+		  			var page = $('input[name="wsl_xzh_num"]:checked').val();
+					$('.wsl_xzh_solid').css('display','block');
+					xzh_plts(1,element,page,0,1);
 			  	})
 	        	$('.wsl_plts_zz').click(function(){
-			  		$.ajax({
-		        		url:'',
-		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"zz","BaiduSEO":"10","wsl":"1"}'},
-		        		dataType: 'json',
-		        		success:function(data){
-		        			if(data.msg==3){
-				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
-								  btn: ['确定','取消'] //按钮
-								}, function(){
-								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
-								}, function(){
-								  
-								});
-		        			}else if(data.status){
-			        				if(data.msg){
-			        					layer.alert(data.msg);
-			        				}
-			        				// location.reload()
-		        			}else{
-		        				if(data.msg){
-		        					layer.msg(data.msg);
-		        				}
-		        			}
-		        			
-		        		}
-		        	})
+			  		var page = $('input[name="wsl_zz_num"]:checked').val();
+					$('.wsl_zz_solid').css('display','block');
+					zz_plts(1,element,page,0,1);
 			  	})
 			  	$('.url_301').click(function(){
 			  			$.ajax({

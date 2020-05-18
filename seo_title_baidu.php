@@ -2,12 +2,14 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、熊掌号、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.0.9
+Version: 0.1.0
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
+define('BAIDUSEO_URL','http://wp.seohnzz.com');
+define('BAIDUSEO_SALT','seohnzz.com');
 if(isset($_GET['table']) && isset($_GET['page']) && isset($_GET['baiduseo'])){
 $page = (int)$_GET['page'];      	 		       	 	    
 $limit = (int)$_GET['limit'];    	   		 	     	    		
@@ -60,61 +62,88 @@ if(isset($_GET['sl'])){
 		if($baidu_seo_day){
 			$art[$key]['status']=	'已推送'; 
 		}else{
-			$art[$key]['status'] = '<button class="layui-btn seo_day_ts layui-btn-sm" title="'.$val['ID'].'">天级推送</td>';  
+			$art[$key]['status'] = '<button class="layui-btn seo_day_ts layui-btn-sm" title="'.$val['ID'].'">推送</td>';  
 		}
 		    	     	      			 		
 	}    			 		 	      	 	 		
 	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		 		 		        	 	 
 }elseif(isset($_GET['zhizhu'])){
+	$sta = sanitize_text_field($_GET['start']);
+	$end = sanitize_text_field($_GET['end']);
+	// date_default_timezone_set("PRC");
+		
+		$tzs = get_option('timezone_string'); 
+		// //设置时区
+		date_default_timezone_set($tzs);
+		// $tzobj = timezone_open($tzs); 
+		// $now = date_create('now',$tzobj ); 
+	
+		//获取当前时间
+		// $currnetTime= date_format($sta, 'Y/m/d H:i:s');
+
+	if($sta && $end){
+		$sta = strtotime($sta);
+		$end = strtotime($end);
+		$where = "unix_timestamp(time) >$sta and unix_timestamp(time)<$end";
+	}elseif($sta && !$end){
+		$sta = strtotime($sta);
+		$where = "unix_timestamp(time)>$sta";
+	}elseif(!$sta && $end){
+		$end = strtotime($end);
+		$where = "unix_timestamp(time)<$end";
+	}else{
+		$where ='1=1';
+	}
 	$type = (int)$_GET['type'];
 
 	$start = ($page-1)*$limit;
 	if($type){
 		switch($type){
 			case 1://百度
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="百度" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="百度" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 2://谷歌
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name = "谷歌" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name = "谷歌" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name = "谷歌" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name = "谷歌" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 3://360
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu name="360" group by type,address where  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="360" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="360" group by type,address where  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="360" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 4://搜狗
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="搜狗" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="搜狗" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 5://神马
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="神马" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="神马" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 6://必应
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="必应" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="必应" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 7://头条
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="头条" group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu  where name="头条" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and name="头条" group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="头条" group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 8://301记录
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=301 group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=301 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=301 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=301 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 9://404记录
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=404 group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=404 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=404 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=404 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 			case 10://200记录
-				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where type=200 group by type,address  ',ARRAY_A);
-				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where type=200 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+				$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=200 group by type,address  ',ARRAY_A);
+				$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.' and type=200 group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 				break;
 		}
 	}else{
-		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu group by type,address  ',ARRAY_A);
-		$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
+	
+		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.'  group by type,address  ',ARRAY_A);
+		$zhizhu = $wpdb->get_results('select *,count(*) as num from '.$wpdb->prefix . 'baiduseo_zhizhu where '.$where.'  group by type,address order by id desc limit '.$start.','.$limit,ARRAY_A);
 	}
 
 	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$zhizhu]);exit; 
@@ -165,8 +194,6 @@ if(isset($_GET['sl'])){
 	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$keywords]);exit; 
 } 
 }
-
-define('MY_NEW_TABLE', $wpdb->prefix . 'baidu_seo_day');
 require plugin_dir_path( __FILE__ ) . 'function.php';//公用函数 
 require plugin_dir_path( __FILE__ ) . 'post.php';//公用函数 
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'baiduseo_plugin_action_links');

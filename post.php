@@ -1,8 +1,10 @@
 <?php
 if(isset($_POST['data'])){
-    $pay = baiduseo_paymoney();							      			  		
-	$data = json_decode($_POST['data'],true);     		  			      				 	
-	if(isset($data['BaiduSEO'])){      	 			     	   	  	
+    $pay = baiduseo_paymoney('/api/index/pay_money');
+    
+	$data = json_decode(sanitize_text_field($_POST['data']),true);
+	if(isset($data['BaiduSEO'])){  
+	
 		switch($data['BaiduSEO']){    		 		 		    		   	  
 			case 1://seo首页 
 				if(isset($data['close'])){    				 	 	    	 		 		 
@@ -27,7 +29,7 @@ if(isset($_POST['data'])){
 		                'zz_url'=>$data['zz_url'],     	 		           		  
 		                'auto'=>1,      		 	 	     	 		  	
 		                'tokens'=>$data['tokens'],    		   		     			    	
-		                'js_zd'=>$data['js_zd'],    	    		     	  		  	
+		                'js_zd'=>$data['js_zd'],  	    		     	  		  	
 		            ];     	 	  		     	     	
 				}else{    	  	 			    				 		 
 					 $seo_baidu_xzh =[    	 		  		    			    	
@@ -59,40 +61,48 @@ if(isset($_POST['data'])){
 				baiduseo_bdzzts($urls);exit;    			 	     	 	 				
 				break;     		    	     		 		  
 			case 5: 
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$sitemap = get_option('seo_baidu_sitemap');
+				
+						$sitemap = json_decode($sitemap,true);
+						if(isset($data['close'])){  
+							if(is_array($sitemap)){
+								$seo_baidu_sitemap =$sitemap;
+							}
+							if(isset($data['open'])){
+								$seo_baidu_sitemap['open'] =1;
+							}else{
+								$seo_baidu_sitemap['open'] =0;
+							}
+							
+				            $seo_baidu_sitemap['site_auto'] = 1;
+				            if($sitemap){
+					            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
+					        }else{
+					            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
+					        }
+				           	 	  	      		 	 	 	
+						}else{    		  				    		  	   
+				            $seo_baidu_sitemap['site_auto'] = 0;
+				            if($sitemap){
+					            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
+					        }else{
+					            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
+					        }		 	     	 			 	 
+						}     
+						
+				        baiduseo_sitemapsc($data['page']);exit; 
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
+						
+					 
+				}else{
+					echo json_encode(['msg'=>3]);exit; 	
 				} 
 			
-				$sitemap = get_option('seo_baidu_sitemap');
-				
-				$sitemap = json_decode($sitemap,true);
-				if(isset($data['close'])){  
-					if(is_array($sitemap)){
-						$seo_baidu_sitemap =$sitemap;
-					}
-					if(isset($data['open'])){
-						$seo_baidu_sitemap['open'] =1;
-					}else{
-						$seo_baidu_sitemap['open'] =0;
-					}
-					
-		            $seo_baidu_sitemap['site_auto'] = 1;
-		            if($sitemap){
-			            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
-			        }else{
-			            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
-			        }
-		           	 	  	      		 	 	 	
-				}else{    		  				    		  	   
-		            $seo_baidu_sitemap['site_auto'] = 0;
-		            if($sitemap){
-			            update_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));
-			        }else{
-			            add_option('seo_baidu_sitemap',json_encode($seo_baidu_sitemap));     
-			        }		 	     	 			 	 
-				}     
-				
-		        baiduseo_sitemapsc($data['page']);exit;     		 	      	  	    
+				    		 	      	  	    
 				break;    						 	       			  
 			case 6: 
 		
@@ -404,57 +414,71 @@ if(isset($_POST['data'])){
                 echo json_encode(['msg'=>1]);exit;     		  	 	    				 		 
 				break;    	  	 	 	     	 		 		
 			case 9:  
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
+							$num = $data['page']*($data['num']-1); 
+							
+		                	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
+							$count = count($post);
+							
+							$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"  limit '.$num.' ,'.$data['page'],ARRAY_A);
+							if($article){    	 	   		       	  	 
+									     	  		 	     		     
+								foreach($article as $key=>$val){    		 			        						
+								    		 	  	        	 		 
+						    		$url = get_permalink($avl['ID']);    	  		          	 	  
+						                	  	 	       	  			
+						                		  	 	      	 				 
+									if(baiduseo_baiduquery($url,$val['post_title'])){    		  		 	    	   	 		
+								        $wpdb->update($wpdb->prefix . 'posts',['seo_baidu_sl'=>1],['ID'=>$val['ID']]);
+									}    	 		 			    	     		
+								    	    			         			
+						    	}     	 			       		  	 	
+						    	     		 		 	    	  		 		
+						    	echo json_encode(['msg'=>1,'num'=>$data['num'],'percent'=>round(100*($num+count($article))/$count,2).'%']);exit;    		   			    	    	  
+							}else{     					 	     				 		
+								echo json_encode(['msg'=>0]);exit;    	 					     	  	    
+							}     	 				     	 			 		
+						}     		 
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
+				}else{
+					echo json_encode(['msg'=>3]);exit; 	
 				} 
-				if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
-					$num = $data['page']*($data['num']-1); 
-					
-                	$post = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
-					$count = count($post);
-					
-					$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"  limit '.$num.' ,'.$data['page'],ARRAY_A);
-					if($article){    	 	   		       	  	 
-							     	  		 	     		     
-						foreach($article as $key=>$val){    		 			        						
-						    		 	  	        	 		 
-				    		$url = get_permalink($avl['ID']);    	  		          	 	  
-				                	  	 	       	  			
-				                		  	 	      	 				 
-							if(baiduseo_baiduquery($url,$val['post_title'])){    		  		 	    	   	 		
-						        $wpdb->update($wpdb->prefix . 'posts',['seo_baidu_sl'=>1],['ID'=>$val['ID']]);
-							}    	 		 			    	     		
-						    	    			         			
-				    	}     	 			       		  	 	
-				    	     		 		 	    	  		 		
-				    	echo json_encode(['msg'=>1,'num'=>$data['num'],'percent'=>round(100*($num+$data['page'])/$count,2).'%']);exit;    		   			    	    	  
-					}else{     					 	     				 		
-						echo json_encode(['msg'=>0]);exit;    	 					     	  	    
-					}     	 				     	 			 		
-				}     		  	 	    	 	 	 		
+			
+				 	 	    	 	 	 		
 				break;    	 		  	        					
-            case 10:    	      	    		    		
-                if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				}     	   	       		 		
-                if($data['plts']==1){    	 	 			     	 		 			
-                    if($data['type']=='xzh'){    	 	         	 		 	  
-                        if(isset($data['wsl']) && $data['wsl']){    			  		       	 	 	 
-                            echo baiduseo_pltsxzhzz(0,1);exit;           		       			 		
-                        }else{     				       		 	  		
-    	 	 	  	     			 	 	
-                            echo baiduseo_pltsxzhzz(0); exit;      		 	 	       	 		 
-                        }      		  	         		 	
-                            								    	  		 		
-                    }elseif($data['type']=='zz'){    		     	     	 	 	  
-                        if(isset($data['wsl']) && $data['wsl']){    			    	    			 			 
-                            echo baiduseo_pltsxzhzz(1,1); exit;     		  	      			 	 		
-                        }else{    	  					       	   	
-                            echo baiduseo_pltsxzhzz(1); exit;         	 	    				  	 
-                        }        				       	 		 
-                             	   		      			  		
-                    }    	 	   	     			  			
-                }        	        				 		
+            case 10: 
+            	if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						if($data['plts']==1){    	 	 			     	 		 			
+		                    if($data['type']=='xzh'){    	 	         	 		 	  
+		                        if(isset($data['wsl']) && $data['wsl']){
+		                        	
+		                            echo baiduseo_pltsxzhzz_1(0,1,$data['num'],$data['page'],$data['shyu']);exit;           		       			 		
+		                        }else{     				       		 	  		
+		    	 	 	  	     			 	 	
+		                            echo baiduseo_pltsxzhzz_1(0,0,$data['num'],$data['page'],$data['shyu']); exit;      		 	 	       	 		 
+		                        }      		  	         		 	
+		                            								    	  		 		
+		                    }elseif($data['type']=='zz'){    		     	     	 	 	  
+		                        if(isset($data['wsl']) && $data['wsl']){    			    	    			 			 
+		                            echo baiduseo_pltsxzhzz_1(1,1,$data['num'],$data['page'],$data['shyu']); exit;     		  	      			 	 		
+		                        }else{    	  					       	   	
+		                            echo baiduseo_pltsxzhzz_1(1,0,$data['num'],$data['page'],$data['shyu']); exit;         	 	    				  	 
+		                        }        				       	 		 
+		                             	   		      			  		
+		                    }    	 	   	     			  			
+		                } 
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
+            	}else{
+					echo json_encode(['msg'=>3]);exit; 	
+				}   	       		 		
+                       	        				 		
                 break;    		 	           					
             case 11:
             	
@@ -464,52 +488,69 @@ if(isset($_POST['data'])){
     		 					    		 	    
                 break; 
             case 12:
-            	if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
+            	if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$zhizhu = get_option('baiduseo_zhizhu');
+						if(isset($data['close'])){
+							$baiduseo_zhizhu['auto'] = 1;
+						}else{
+							$baiduseo_zhizhu['auto'] = 0;
+						}
+						if($zhizhu){
+							update_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
+						}else{
+							add_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
+						}
+						echo json_encode(['msg'=>1]);exit; 
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
+            	}else{
+					echo json_encode(['msg'=>3]);exit; 	
 				} 
-				$zhizhu = get_option('baiduseo_zhizhu');
-				if(isset($data['close'])){
-					$baiduseo_zhizhu['auto'] = 1;
-				}else{
-					$baiduseo_zhizhu['auto'] = 0;
-				}
-				if($zhizhu){
-					update_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
-				}else{
-					add_option('baiduseo_zhizhu',json_encode($baiduseo_zhizhu));
-				}
-				echo json_encode(['msg'=>1]);exit; 
+			 
 				break;
 			case 13:
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
-				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
 
-				echo json_encode(['msg'=>1]);exit; 
+						echo json_encode(['msg'=>1]);exit; 
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
+				}else{
+					echo json_encode(['msg'=>3]);exit; 	
+				} 
+			
 				break;
 			case 14:
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
-				
-				$silian = get_option('seo_baidu_silian');
-				if(isset($data['close'])){ 
-					if($silian){
-						update_option('seo_baidu_silian',json_encode(['site_auto'=>1]));
-						
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$silian = get_option('seo_baidu_silian');
+						if(isset($data['close'])){ 
+							if($silian){
+								update_option('seo_baidu_silian',json_encode(['site_auto'=>1]));
+								
+							}else{
+								add_option('seo_baidu_silian',json_encode(['site_auto'=>1]));	
+							}
+						}else{    		  				    		  	   
+							if($silian){
+								update_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
+							}else{
+								add_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
+							
+							}       		 	     	 			 	 
+						}
+						baiduseo_siliansc($data['page'],$data['silian'],$data['silian_num']);exit;
 					}else{
-						add_option('seo_baidu_silian',json_encode(['site_auto'=>1]));	
+						echo json_encode(['msg'=>3]);exit; 
 					}
-				}else{    		  				    		  	   
-					if($silian){
-						update_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
-					}else{
-						add_option('seo_baidu_silian',json_encode(['site_auto'=>0]));
-					
-					}       		 	     	 			 	 
-				}
-				baiduseo_siliansc($data['page'],$data['silian'],$data['silian_num']);exit;  
+				}else{
+					echo json_encode(['msg'=>3]);exit; 	
+				} 
+				  
 				break;
 			case 15:
 				$defaults = array(
@@ -531,82 +572,92 @@ if(isset($_POST['data'])){
 			    }
 				break;
 			case 16:
-				
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
-				$keywords = $data['keywords'];
-				$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords');
-					$defaults = array(
-			        'timeout' => 100,
-			        'redirection' => 3,
-			        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
-			        'sslverify' => FALSE,
-			    );
-				if($list>9){
-					$url = 'http://wp.seohnzz.com/api/keywords/num';
-					$result = wp_remote_get($url,$defaults);
-					$content = wp_remote_retrieve_body($result);
-					if($list>$content-1){
-						echo json_encode(['msg'=>4]);exit;
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$keywords = $data['keywords'];
+						$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords');
+							$defaults = array(
+					        'timeout' => 100,
+					        'redirection' => 3,
+					        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+					        'sslverify' => FALSE,
+					    );
+						if($list>9){
+							$url = 'http://wp.seohnzz.com/api/keywords/num';
+							$result = wp_remote_get($url,$defaults);
+							$content = wp_remote_retrieve_body($result);
+							if($list>$content-1){
+								echo json_encode(['msg'=>4]);exit;
+							}
+						}
+						$re = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords='.$keywords);
+						if($re>=1){
+							echo json_encode(['msg'=>5]);exit;
+						}
+						 $tzs = get_option('timezone_string'); 
+						//设置时区
+						$tzobj = timezone_open($tzs); 
+						$now = date_create('now',$tzobj ); 
+						//获取当前时间
+						$currnetTime= date_format($now, 'Y-m-d H:i:s');
+						$res = $wpdb->insert($wpdb->prefix."baiduseo_keywords",['post_time'=>$currnetTime,'keywords'=>$keywords]);
+						
+						$ids = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords order by ID desc');
+						$id = $ids[0]->id;
+						if(!$res){
+							echo  json_encode(['msg'=>0]);exit;
+						}
+					
+					    $url = 'http://wp.seohnzz.com/api/keywords/log?url='.get_option('siteurl').'&keywords='.$keywords;
+						$result = wp_remote_get($url,$defaults);
+						if(is_wp_error($result)){
+							$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
+							echo  json_encode(['msg'=>0]);exit;
+						}
+						$content = wp_remote_retrieve_body($result);
+						
+						if($content){
+							echo  json_encode(['msg'=>1]);exit;
+						}else{
+							$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
+							echo  json_encode(['msg'=>0]);exit;
+						}
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
 					}
-				}
-				$re = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords='.$keywords);
-				if($re>=1){
-					echo json_encode(['msg'=>5]);exit;
-				}
-				 $tzs = get_option('timezone_string'); 
-				//设置时区
-				$tzobj = timezone_open($tzs); 
-				$now = date_create('now',$tzobj ); 
-				//获取当前时间
-				$currnetTime= date_format($now, 'Y-m-d H:i:s');
-				$res = $wpdb->insert($wpdb->prefix."baiduseo_keywords",['post_time'=>$currnetTime,'keywords'=>$keywords]);
-				
-				$ids = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords order by ID desc');
-				$id = $ids[0]->id;
-				if(!$res){
-					echo  json_encode(['msg'=>0]);exit;
-				}
-			
-			    $url = 'http://wp.seohnzz.com/api/keywords/log?url='.get_option('siteurl').'&keywords='.$keywords;
-				$result = wp_remote_get($url,$defaults);
-				if(is_wp_error($result)){
-					$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
-					echo  json_encode(['msg'=>0]);exit;
-				}
-				$content = wp_remote_retrieve_body($result);
-				
-				if($content){
-					echo  json_encode(['msg'=>1]);exit;
 				}else{
-					$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
-					echo  json_encode(['msg'=>0]);exit;
-				}
+					echo json_encode(['msg'=>3]);exit; 	
+				} 
+				
 				break;
 			case 17:
 				BaiduSEO_keywords(sanitize_text_field($data['keywords']));
 				break;
 			case 18:
-				if(!$pay){
-					 echo json_encode(['msg'=>3]);exit; 
-				} 
-				$id = $data['id'];
-				$list = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where id='.$id,ARRAY_A);
-				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );
-				if($res){
-					$defaults = array(
-				        'timeout' => 100,
-				        'redirection' => 3,
-				        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
-				        'sslverify' => FALSE,
-				    );
-					$url = 'http://wp.seohnzz.com/api/keywords/delete?url='.get_option('siteurl').'&keywords='.$list[0]['keywords'];
-					wp_remote_get($url,$defaults);
-					echo  json_encode(['msg'=>'删除成功','status'=>1]);exit;
+				if($pay){
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						$id = $data['id'];
+						$list = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where id='.$id,ARRAY_A);
+						$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );
+						if($res){
+							$defaults = array(
+						        'timeout' => 100,
+						        'redirection' => 3,
+						        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
+						        'sslverify' => FALSE,
+						    );
+							$url = 'http://wp.seohnzz.com/api/keywords/delete?url='.get_option('siteurl').'&keywords='.$list[0]['keywords'];
+							wp_remote_get($url,$defaults);
+							echo  json_encode(['msg'=>'删除成功','status'=>1]);exit;
+						}else{
+							echo  json_encode(['msg'=>'删除失败,请稍后重试','status'=>0]);exit;
+						}
+					}else{
+						echo json_encode(['msg'=>3]);exit; 
+					}
 				}else{
-					echo  json_encode(['msg'=>'删除失败,请稍后重试','status'=>0]);exit;
-				}
+					echo json_encode(['msg'=>3]);exit; 	
+				} 
 					
 				break;
 			

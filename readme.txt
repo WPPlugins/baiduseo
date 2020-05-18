@@ -1,10 +1,10 @@
-﻿=== 百度站长SEO合集 ===
+=== 百度站长SEO合集 ===
 Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
 Tags: baidu, 百度, 百度站长平台, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.0.9
+Stable tag: 0.1.0
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,8 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 11.关键词排名查询监控，可以实时查询关键词排名情况
 
 == Changelog ==
+= 0.1.0 =
+修复优化部分报错（2020/05/15）
 = 0.0.9 =
 *增加关键词排名查询监控
 *robots优化
