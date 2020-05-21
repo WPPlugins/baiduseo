@@ -3,6 +3,11 @@
   <div class="divHeader"><?php echo $blogtitle;?></div>
   <div class="SubMenu">
   </div>
+  <style>
+  	input[readonly]{
+		background:#fff!important;
+	}
+  </style>
   <div id="divMain2">
   	<!--插件开始-->
 		<blockquote class="layui-elem-quote layui-text">
@@ -17,7 +22,7 @@
 		    <li>天级/快速</li>
 		    <li>sitemap</li>
 		    <li>rotbots生成</li>
-		    <li>alt属性</li>
+		    <li>alt/tag内链</li>
 		    <li>301重向&404页面</li>
 		    <li>百度收录查询</li>
 		    <li>网站蜘蛛</li>
@@ -239,6 +244,29 @@
 				  <legend>天级/快速</legend>
 				  
 				</fieldset>
+						<form class="layui-form" action="">
+				  <div class="layui-form-item">
+				    <label class="layui-form-label">自动推送</label>
+				    <div class="layui-input-block">
+				     <?php 
+				    		if(isset($baiduseo_day_ts)&& $baiduseo_day_ts['auto']==1){    	 	    	      				 	    					 	      		 				
+				    			 echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	   			     	 	  	 	      	 		 	       					
+				    		}else{    	  	         		  	      				          	 				
+				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     				  	      	 		 	    	   		 	     			 		 
+				    		}     	 		 	     		 	 		      		  	 	     	     	
+				    	?>
+				     
+				    </div>
+				     <p>开启以后，每发布文章修改文章都会自动推送。</p>
+				  </div>
+			
+				  <div class="layui-form-item">
+				    <div class="layui-input-block">
+				    	<input type="hidden" name="BaiduSEO" value="21">
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo21">提交</button>
+				    </div>
+				  </div>
+				</form>
 					<div class="layui-form">
 					<div class="layui-tab">
 				  <ul class="layui-tab-title">
@@ -433,6 +461,67 @@ Sitemap: </textarea>';
 				    </div>
 				  </div>
 				</form>
+					<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>tag标签内链</legend>
+				</fieldset>
+				<form class="layui-form" action="">
+				  <div class="layui-form-item">
+				    <label class="layui-form-label">内链</label>
+				    <div class="layui-input-block">
+				    	<?php 
+				    		if($Tag_manage['open']==0){      		   	    				 			    				  	 
+				      			echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" >';	       	  			 
+				      		}else{    	   		      	 	    	    			 		 	
+				      			echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';	 		
+				      		}        	     
+				      	?>	        		 	  
+				      		
+				      	<span style="color:red;vertical-align:middle">提示：开启后所有标签拥有标签页超链</span>
+				    </div>
+				    
+				  </div>
+				   <div class="layui-form-item">
+				    <label class="layui-form-label">是否加粗</label>
+				    <div class="layui-input-block">
+				      <input type="radio" name="bold" value="0" title="否" <?php if($Tag_manage['bold']==0){echo 'checked=""';}?>>
+				      <input type="radio" name="bold" value="1" title="是" <?php if($Tag_manage['bold']==1){echo 'checked=""';}?>>
+				    </div>
+				  </div>
+				  <div >
+				  	<label class="layui-form-label">改变颜色</label>
+				    <div class="layui-input-block">
+				      <div class="layui-input-inline" style="width: 120px;">
+				        <input type="text" value="<?php echo $Tag_manage['color']; ?>" name="color" placeholder="请选择颜色" class="layui-input" id="test-form-input">
+				      </div>
+				      <div class="layui-inline" style="left: -4px;">
+				        <div id="test-form"></div>
+				      </div>
+				</div>
+				</div>
+				<div class="layui-form-item" style="margin-top:50px">
+				  	<input type="hidden" name="BaiduSEO" value="19">
+				    <div class="layui-input-block">
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo1">保存</button>
+				      <a class="layui-btn layui-btn-normal" href="/wp-admin/edit-tags.php?taxonomy=post_tag" style="color:#fff">标签列表</a>
+				    </div>
+				</div>
+				</form>
+				  <div class="list_key1">
+					<div class="layui-block list" style="overflow:hidden;margin-top:20px;margin-left:80px">
+					
+						<div class="layui-input-inline">
+					        <input type="text" name="tag"  placeholder="标签" autocomplete="off" class="layui-input" >
+					    </div>
+					    <div class="layui-input-inline">
+					        <input type="text" name="url"  placeholder="跳转链接URL" autocomplete="off" class="layui-input" >
+					    </div>
+					    <div class="layui-input-inline jiahao1"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/jiahao.png" style="width:30px;height:30px;"></div>
+					    
+					</div>
+					<p style="color:red">使用方法：<br/>
+		1、填写关键词，不输入URL提交后，自动生成tag分类页，关键词超链到tag分类页。
+		<br/>2、填写关键词，填写URL，关键词超链到指定URL。</p>
+					</div>
 		    </div>
 		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
@@ -739,11 +828,19 @@ Sitemap: </textarea>';
 				
 				<form class="layui-form" action="">
 					<div class="layui-form-item keywords_add">
-						<div class="layui-block" style="overflow:hidden">
+						<div class="layui-block" >
 						     <label class="layui-form-label">关键词</label>
 						     <div class="layui-input-inline">
 						    	<input type="text" name="keyword"  autocomplete="off" class="layui-input" placeholder="输入需要监控排名的关键词">
 						     </div>
+						     <div class="layui-inline">
+    							
+							      	
+							        <select name="type" lay-verify="required">
+							         	<option value="0">百度pc</option>
+										<option value="1">百度手机</option>
+							        </select>
+							      </div>
 						     <div class="layui-inline jiahao" style="margin-top:4px"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/jiahao.png" style="width:30px;height:30px"></div>
 						</div>
 						
@@ -857,14 +954,24 @@ Sitemap: </textarea>';
 		</script>
 		<script>
 		jQuery(document).ready(function($){
-			layui.use(['form', 'layedit', 'laydate','laypage','layer','table','element'], function(){
+			layui.use(['form', 'layedit', 'laydate','laypage','layer','table','element','colorpicker'], function(){
 			  var form = layui.form
 			  ,layer = layui.layer
 			  ,laypage = layui.laypage
 			  ,table = layui.table
+			  ,colorpicker = layui.colorpicker
 			  ,element= layui.element;
 			  var laydate = layui.laydate;
-  
+				
+				var color = "<?php echo $Tag_manage['color']; ?>";
+			   //表单赋值
+				  colorpicker.render({
+				    elem: '#test-form'
+				    ,color: color
+				    ,done: function(color){
+				      $('#test-form-input').val(color);
+				    }
+				  });
 			  //常规用法
 			  laydate.render({
 			    elem: '#test7'
@@ -915,6 +1022,7 @@ Sitemap: </textarea>';
 			  });
 				var jia =0;
 				$('.jiahao').click(function(){
+					var type = $('select[name="type"]').val();
 					var keywords = $('input[name="keyword"]').val();
 					if(!keywords){
 						layer.msg('请输入关键词');return;
@@ -926,7 +1034,7 @@ Sitemap: </textarea>';
 					});
 					$.ajax({
 				  		url:'',
-				  		data:{data:'{"BaiduSEO":"16","keywords":"'+keywords+'"}'},
+				  		data:{data:'{"BaiduSEO":"16","keywords":"'+keywords+'","type":"'+type+'"}'},
 				  		type:'post',
 				  		dataType:'json',
 				  		success:function(data){
@@ -1027,6 +1135,7 @@ Sitemap: </textarea>';
 			      ,{field:'post_time', width:200, title: '提交时间'}
 			      ,{field:'time', width:200, title: '查询时间', sort: true}
 			      ,{field:'keywords', width:200, title: '关键词'}
+			       ,{field:'type', width:200, title: '类型'}
 			       ,{field:'num', width:100, title: '最新排名'}
 			        ,{field:'prev', width:100, title: '历史排名'}
 			       ,{field:'title', min_width:200, title: '网页标题'}
@@ -1376,7 +1485,7 @@ Sitemap: </textarea>';
 					  btn: ['确定','取消'] //按钮
 					}, function(){
 						$.ajax({
-					  		url:'./main.php',
+					  		url:'',
 					  		data:{data:JSON.stringify(data.field)},
 					  		type:'post',
 					  		dataType:'json',
@@ -1393,7 +1502,7 @@ Sitemap: </textarea>';
 					});
 			  	}else{
 			  			$.ajax({
-					  		url:'./main.php',
+					  		url:'',
 					  		data:{data:JSON.stringify(data.field)},
 					  		type:'post',
 					  		dataType:'json',
@@ -1433,6 +1542,86 @@ Sitemap: </textarea>';
 			  	})
 			    return false;
 			  });
+			  form.on('submit(demo19)', function(data){
+			  	$.ajax({
+			  		url:'',
+			  		data:{data:JSON.stringify(data.field)},
+			  		type:'post',
+			  		dataType:'json',
+			  		success:function(data){
+			  			if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+						  
+							});
+			  			}else if(data.msg==1){
+			  				layer.alert('保存成功');
+			  			}else{
+			  				layer.msg('保存失败，请刷新后重试');
+			  			}
+			  		}
+			  	})
+			    return false;
+			});
+			form.on('submit(demo21)', function(data){
+			  	$.ajax({
+			  		url:'',
+			  		data:{data:JSON.stringify(data.field)},
+			  		type:'post',
+			  		dataType:'json',
+			  		success:function(data){
+			  			if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+						  
+							});
+			  			}else if(data.msg==1){
+			  				layer.alert('保存成功');
+			  			}else{
+			  				layer.msg('保存失败，请刷新后重试');
+			  			}
+			  		}
+			  	})
+			    return false;
+			});
+			$('.jiahao1').click(function(){
+				  	
+				  	var tag = $(this).prev('.layui-input-inline').prev('.layui-input-inline').find('input[name="tag"]').val();
+				  	if(!tag){
+				  		layer.msg('请填写标签');return;
+				  	}
+				  	var url = $(this).prev('.layui-input-inline').find('input[name="url"]').val();
+				  	$.ajax({
+				  		url:'',
+				  		data:{data:'{"BaiduSEO":20,"tag":"'+tag+'","url":"'+url+'"}'},
+				  		type:'post',
+				  		dataType:'json',
+				  		success:function(data){
+				  			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+							  
+								});
+				  			}else if(data.msg==1){
+				  				layer.alert('添加成功');
+				  				$('input[name="tag"]').val('');
+				  				$('input[name="url"]').val('');
+				  				$('.list_key1').append('<div class="layui-block list" style="overflow:hidden;margin-top:20px;margin-left:80px"><div class="layui-input-inline"><input type="text"  value="'+data.tag+'" placeholder="标签" autocomplete="off" class="layui-input" disabled></div><div class="layui-input-inline"><input type="text"  value="'+data.url+'" placeholder="链接" autocomplete="off" class="layui-input" disabled></div></div>');
+				  			}else{
+				  				layer.msg('添加失败，请刷新后重试');
+				  			}
+				  		}
+				  	})
+			})
 			  
 			    form.on('submit(demo14)', function(data){
 			    	

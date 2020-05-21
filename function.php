@@ -182,9 +182,21 @@ function  baiduseo_articlepublish($post_ID){
     //周级推送
     $url = get_permalink($post_ID);
     $urls =explode(',',$url);
-    baiduseo_bdzhouts($urls,0,1,0);
-    // //站长自动推送
-    baiduseo_bdzzts($urls,0,1,0);
+    $day = get_option('baiduseo_day_ts');
+	if($day){
+		$day = json_decode($day,true);
+		if(isset($day['auto']) && ($day['auto']==1)){
+			 baiduseo_bddayts($urls,$post_ID,0);	
+		}	
+	}
+	$baidu = get_option('seo_baidu_xzh');
+    $baidu = json_decode($baidu,true);
+    if(isset($baidu['auto']) && ($baidu['auto']==1)){
+    	baiduseo_bdzhouts($urls,0,1,0);
+	    // //站长自动推送
+	    baiduseo_bdzzts($urls,0,1,0);
+    }
+    
     $seo_baidu_sitemap = get_option('seo_baidu_sitemap');
     $sitemap = json_decode($seo_baidu_sitemap,true); 
     if(isset($sitemap['open']) && ($sitemap['open']==1)){
@@ -401,6 +413,7 @@ function baiduseo_pluginaction() {
     	time timestamp ,
         num int  NOT NULL DEFAULT 0,
         prev int  NOT NULL DEFAULT 0,
+        type int NOT NULL DEFAULT 0,
         UNIQUE KEY id (id)
     ) $charset_collate;";
     require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
@@ -408,6 +421,8 @@ function baiduseo_pluginaction() {
     dbDelta($sql1);
     dbDelta($sql2);
     $wpdb->query(' ALTER TABLE '.$wpdb->prefix.'posts ADD COLUMN `seo_baidu_sl` int(10) DEFAULT 0');
+    $wpdb->query(' ALTER TABLE '.$wpdb->prefix.'terms ADD COLUMN `tag_link` varchar(255) DEFAULT ""');
+    $wpdb->query(' ALTER TABLE '.$wpdb->prefix.'baiduseo_keywords ADD COLUMN `type` int(10) DEFAULT 0');
 }
 
 //文章页添加天级推送
@@ -682,6 +697,7 @@ function baiduseo_pltsxzhzz_1($type,$wsl=0,$num,$page,$shyu=0){
     		echo json_encode(['msg'=>"推送成功，推送成功：{$count}条，剩余配额：{$shyu}条",'status'=>0]);exit;
     	}
     }elseif($type==1){
+    	
     	if($article){
 	    	$baidu = get_option('seo_baidu_xzh');
 		    $baidu = json_decode($baidu,true);
@@ -742,7 +758,7 @@ function baiduseo_pltsxzhzz_1($type,$wsl=0,$num,$page,$shyu=0){
     
 }
 //天级推送提交
-function baiduseo_bddayts($urls,$post_id){
+function baiduseo_bddayts($urls,$post_id,$tishi=1){
     global $wpdb;
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
@@ -756,14 +772,20 @@ function baiduseo_bddayts($urls,$post_id){
     	$result = wp_remote_retrieve_body($result);
         $res = json_decode($result,true);
         if(isset($res['error'])){
-        	echo json_encode(['msg'=>"推送失败，请检查您的熊掌号信息及站长信息是否正确，如有疑问可联系客服。",'status'=>0]);exit;
+        	if($tishi==1){
+        		echo json_encode(['msg'=>"推送失败，请检查您的熊掌号信息及站长信息是否正确，如有疑问可联系客服。",'status'=>0]);exit;
+        	}
         }elseif(isset($res['success'])){
 	        if(isset($res['not_same_site'])){
 	            $not_same_site = implode('\n',$res['not_same_site']);
-	            echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+	            if($tishi==1){
+	            	echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+	            }
 	        }elseif(isset($res['not_valid'])){
 	            $not_valid = implode('\n',$res['not_valid']);
-	            echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+	             if($tishi==1){
+	            	echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+	             }
 	        }else{
 	        	 $tzs = get_option('timezone_string'); 
 				//设置时区
@@ -777,11 +799,14 @@ function baiduseo_bddayts($urls,$post_id){
 	                'link' => $urls[0]
 	            ];
 				if($res['remain_daily']==0){
-					echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
+					 if($tishi==1){
+						echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
+					 }
 				}else{
 					$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-	
-	            	echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+					if($tishi==1){
+	            		echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+					}
 				}
 	            
 	        }
@@ -789,10 +814,14 @@ function baiduseo_bddayts($urls,$post_id){
     }elseif(isset($res['success'])){
         if(isset($res['not_same_site'])){
             $not_same_site = implode('\n',$res['not_same_site']);
-            echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+            if($tishi==1){
+            	echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+            }
         }elseif(isset($res['not_valid'])){
             $not_valid = implode('\n',$res['not_valid']);
-            echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+            if($tishi==1){
+            	echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+            }
         }else{
         	 $tzs = get_option('timezone_string'); 
 			//设置时区
@@ -811,14 +840,20 @@ function baiduseo_bddayts($urls,$post_id){
 		    	$result = wp_remote_retrieve_body($result);
 		        $res = json_decode($result,true);
 		        if(isset($res['error'])){
+		        	if($tishi==1){
 		        	echo json_encode(['msg'=>"推送失败，请检查您的熊掌号信息及站长信息是否正确，如有疑问可联系客服。",'status'=>0]);exit;
+		        	}
 		        }elseif(isset($res['success'])){
 			        if(isset($res['not_same_site'])){
 			            $not_same_site = implode('\n',$res['not_same_site']);
+			            if($tishi==1){
 			            echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+			            }
 			        }elseif(isset($res['not_valid'])){
 			            $not_valid = implode('\n',$res['not_valid']);
+			            if($tishi==1){
 			            echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+			            }
 			        }else{
 			        	 $tzs = get_option('timezone_string'); 
 						//设置时区
@@ -832,11 +867,14 @@ function baiduseo_bddayts($urls,$post_id){
 			                'link' => $urls[0]
 			            ];
 						if($res['remain_daily']==0){
+							if($tishi==1){
 							echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
+							}
 						}else{
 							$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-			
+							if($tishi==1){
 			            	echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+							}
 						}
 			            
 			        }
@@ -1007,7 +1045,113 @@ function BaiduSEO_plan_renwu(){
 //关键词排名
 function BaiduSEO_keywords($keywords){
 	global $wpdb;
+
+	
 	$keywords = json_decode($keywords,true);
-	$res = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords="'.$keywords[0]['keywords'].'"',ARRAY_A);
+	$type = isset($keywords[0]['type'])?$keywords[0]['type']:0;
+	$res = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords="'.$keywords[0]['keywords'].'" and type="'.$type.'"',ARRAY_A);
 	$wpdb->update($wpdb->prefix . 'baiduseo_keywords',['time'=>$keywords[0]['time'],'title'=>$keywords[0]['title'],'num'=>$keywords[0]['num'],'prev'=>$res[0]['num']],['id'=>$res[0]['id']]);
+}
+function BaiduSEO_addlink($content){
+	global $wpdb;
+	$Tag_manage = get_option('baiduseo_tag_manage');
+    if($Tag_manage){
+    	$Tag_manage = json_decode($Tag_manage,true);
+    	if(isset($Tag_manage['open']) && ($Tag_manage['open']==1)){
+	       
+			$tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+	        if(is_array($tags)||is_object($tags))
+	        {
+	            foreach ($tags as $val)
+	            {
+					
+					$val['url'] =get_tag_link($val['term_id']);
+	                if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['tag_Name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$content,$matches))
+	                { 
+	                	if($val['tag_link']){
+		                	if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+		                		if($Tag_manage['bold']==1){
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'"><b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b></a>',$content,1);
+		                		}else{
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+		                		}
+		                		
+		                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+		                		if($Tag_manage['bold']==1){
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'"><b>'.$val['name'].'</b></a>',$content,1);
+		                		}else{
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'">'.$val['name'].'</a>',$content,1);
+		                		}
+		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+		                	}else{
+		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'">'.$val['name'].'</a>',$content,1);
+		                	}
+	                	}else{
+	                		if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+		                		if($Tag_manage['bold']==1){
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'"><b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b></a>',$content,1);
+		                		}else{
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+		                		}
+		                		
+		                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+		                		if($Tag_manage['bold']==1){
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'"><b>'.$val['name'].'</b></a>',$content,1);
+		                		}else{
+		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'">'.$val['name'].'</a>',$content,1);
+		                		}
+		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+		                	}else{
+		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'">'.$val['name'].'</a>',$content,1);
+		                	}
+	                	}
+	                }
+	            }
+	
+	        }
+	    	return $content;
+    	}else{
+	    	$tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+	        if(is_array($tags)||is_object($tags))
+	        {
+	            foreach ($tags as $val)
+	            {
+			
+	                if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$content,$matches))
+	                { 
+	                	if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+	                		if($Tag_manage['bold']==1){
+	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b>',$content,1);
+	                		}else{
+	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a  style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+	                		}
+	                		
+	                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+	                		if($Tag_manage['bold']==1){
+	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a ><b>'.$val['name'].'</b></a>',$content,1);
+	                		}else{
+	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a >'.$val['name'].'</a>',$content,1);
+	                		}
+	                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+	                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a  style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
+	                	}else{
+	                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a >'.$val['name'].'</a>',$content,1);
+	                	}
+	                    
+	                }
+	            }
+	
+	        }
+	        return $content;	
+    	}
+    }
+    return $content;
+}
+function BaiduSEO_preg($str)
+{
+	$str=strtolower(trim($str));
+	$replace=array('\\','+','*','?','[','^',']','$','(',')','{','}','=','!','<','>','|',':','-',';','\'','\"','/','%','&','_','`');
+    return str_replace($replace,"",$str);;
 }

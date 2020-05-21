@@ -453,6 +453,8 @@ if(isset($_POST['data'])){
             case 10: 
             	if($pay){
 					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						
+						
 						if($data['plts']==1){    	 	 			     	 		 			
 		                    if($data['type']=='xzh'){    	 	         	 		 	  
 		                        if(isset($data['wsl']) && $data['wsl']){
@@ -575,7 +577,7 @@ if(isset($_POST['data'])){
 				if($pay){
 					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
 						$keywords = $data['keywords'];
-						$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords');
+						$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where type="'.$data['type'].'"');
 							$defaults = array(
 					        'timeout' => 100,
 					        'redirection' => 3,
@@ -590,7 +592,7 @@ if(isset($_POST['data'])){
 								echo json_encode(['msg'=>4]);exit;
 							}
 						}
-						$re = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords='.$keywords);
+						$re = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords="'.$keywords.'" and type="'.$data['type'].'"');
 						if($re>=1){
 							echo json_encode(['msg'=>5]);exit;
 						}
@@ -600,7 +602,7 @@ if(isset($_POST['data'])){
 						$now = date_create('now',$tzobj ); 
 						//获取当前时间
 						$currnetTime= date_format($now, 'Y-m-d H:i:s');
-						$res = $wpdb->insert($wpdb->prefix."baiduseo_keywords",['post_time'=>$currnetTime,'keywords'=>$keywords]);
+						$res = $wpdb->insert($wpdb->prefix."baiduseo_keywords",['post_time'=>$currnetTime,'keywords'=>$keywords,'type'=>$data['type']]);
 						
 						$ids = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords order by ID desc');
 						$id = $ids[0]->id;
@@ -608,7 +610,8 @@ if(isset($_POST['data'])){
 							echo  json_encode(['msg'=>0]);exit;
 						}
 					
-					    $url = 'http://wp.seohnzz.com/api/keywords/log?url='.get_option('siteurl').'&keywords='.$keywords;
+					    $url = 'http://wp.seohnzz.com/api/keywords/log?url='.get_option('siteurl').'&keywords='.$keywords.'&type='.$data['type'];
+					    
 						$result = wp_remote_get($url,$defaults);
 						if(is_wp_error($result)){
 							$wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );  
@@ -646,7 +649,7 @@ if(isset($_POST['data'])){
 						        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
 						        'sslverify' => FALSE,
 						    );
-							$url = 'http://wp.seohnzz.com/api/keywords/delete?url='.get_option('siteurl').'&keywords='.$list[0]['keywords'];
+							$url = 'http://wp.seohnzz.com/api/keywords/delete?url='.get_option('siteurl').'&keywords='.$list[0]['keywords'].'&type='.$list[0]['type'];
 							wp_remote_get($url,$defaults);
 							echo  json_encode(['msg'=>'删除成功','status'=>1]);exit;
 						}else{
@@ -659,6 +662,78 @@ if(isset($_POST['data'])){
 					echo json_encode(['msg'=>3]);exit; 	
 				} 
 					
+				break;
+			case 19:
+				if($pay){     	 	    
+					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){ 
+						if(isset($data['open'])){  
+							$tag['open']=1;   	
+						}else{
+							$tag['open']=0;   
+						}
+						$tag['bold'] = $data['bold'];
+						$tag['color'] = $data['color'];
+						if(!$pay){
+							echo json_encode(['msg'=>3]);exit; 
+						}
+						
+						if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+						}else{
+							echo json_encode(['msg'=>3]);exit;	
+						}
+						$baiduseo_tag_manage = get_option('baiduseo_tag_manage');
+						if($baiduseo_tag_manage){
+							update_option('baiduseo_tag_manage',json_encode($tag));
+						}else{
+							add_option('baiduseo_tag_manage',json_encode($tag));
+						}
+					  			   	     					 		
+						echo json_encode(['msg'=>1]);exit;  
+					}else{
+						echo json_encode(['msg'=>3]);exit;	
+					}
+				}else{
+					echo json_encode(['msg'=>3]);exit;	
+				}
+				break;
+			case 20:
+				if(!$pay){
+					echo json_encode(['msg'=>3]);exit; 
+				}
+                if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+				}else{
+					echo json_encode(['msg'=>3]);exit;	
+				}
+				$res = $wpdb->insert($wpdb->prefix."terms",['name'=>$data['tag'],'tag_link'=>$data['url']]);
+                if($res){ 
+                	$id = $wpdb->insert_id;
+                	$wpdb->update($wpdb->prefix . 'terms',['slug'=>$id],['term_id'=>$id]);
+                	$wpdb->insert($wpdb->prefix."term_taxonomy",['term_id'=>$id,'taxonomy'=>'post_tag']);
+                	echo json_encode(['msg'=>1,'tag'=>$data['tag'],'url'=>$data['url']]);exit;	 
+                }else{    	  	 	      	  	 	  
+                	echo json_encode(['msg'=>0]);exit;    		 	 		     	 	    	
+                }     		 
+				break;
+			case 21:
+				if(!$pay){
+					echo json_encode(['msg'=>3]);exit; 
+				}
+				if(isset($data['close'])){     	 	 	      	  		 	     	 	 	 	     	   		  
+					   	$list['auto'] = 1;	    		       	   	          	     							 
+				}else{      						    			 		 	     	 			       				 		
+					$list['auto'] = 0;	        			      							     			   	     			  		 
+				} 
+				if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+				}else{
+					echo json_encode(['msg'=>3]);exit;	
+				}
+				$baiduseo_day_ts = get_option('baiduseo_day_ts');
+				if($baiduseo_day_ts){
+					update_option('baiduseo_day_ts',json_encode($list));
+				}else{
+					add_option('baiduseo_day_ts',json_encode($list));
+				}
+				echo json_encode(['msg'=>1]);exit;
 				break;
 			
 		}     		   		     		 	   

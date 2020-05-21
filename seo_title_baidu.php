@@ -1,13 +1,14 @@
 <?php  
 /*
 Plugin Name: 百度站长SEO合集
-Description: 合集含有百度站长、熊掌号、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.0
+Description: 合集含有百度站长、tag标签内链、熊掌号、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+Version: 0.1.1
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 */
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
+
 define('BAIDUSEO_URL','http://wp.seohnzz.com');
 define('BAIDUSEO_SALT','seohnzz.com');
 if(isset($_GET['table']) && isset($_GET['page']) && isset($_GET['baiduseo'])){
@@ -188,6 +189,11 @@ if(isset($_GET['sl'])){
 		if(!$val['time']){
 			$keywords[$key]['time']='--';
 		}
+		if($val['type']==0){
+			$keywords[$key]['type']='百度pc';
+		}elseif($val['type']==1){
+			$keywords[$key]['type']='百度手机';
+		}
 		$keywords[$key]['sort'] =$key+1; 
 		
 	}
@@ -292,6 +298,25 @@ function baiduseo_addpages() {
 		if($total==0){
 			$total =1;
 		}
+		//Tag
+		$Tag_manage = get_option('baiduseo_tag_manage');
+			
+		if($Tag_manage){
+			$Tag_manage = json_decode($Tag_manage,true);
+		}else{
+			$Tag_manage =[
+			
+				'open'=>0,
+				'bold'=>0,
+				'color'=>'',
+			] ;
+		}
+		$baiduseo_day_ts = get_option('baiduseo_day_ts');
+		if($baiduseo_day_ts){
+			$baiduseo_day_ts = json_decode($baiduseo_day_ts,true);
+		}else{
+			$baiduseo_day_ts = [];
+		}
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }
@@ -316,6 +341,20 @@ if($zhizhu){
 if(isset($_GET['zhou']) && isset($_GET['BaiduSEO'])){
 	BaiduSEO_plan_renwu();
 }
+
+//tag标签
+add_action( 'wp', 'baiduseo_tagchange' );
+function baiduseo_tagchange(){
+	if(is_single()){
+		function baiduseo_contents($content){
+		
+			// var_dump(BaiduSEO_addlink($content));
+			return  BaiduSEO_addlink($content);
+		}
+		add_filter('the_content', 'baiduseo_contents',1);
+	}
+}
+
 
 
 
