@@ -2,9 +2,10 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、tag标签内链、熊掌号、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到熊掌号、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.2
+Version: 0.1.3
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
+
 */
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
@@ -184,7 +185,7 @@ if(isset($_GET['sl'])){
 			
 		}
 		if(!$val['title']){
-			$keywords[$key]['title']='查询中...';
+			$keywords[$key]['title']='无排名';
 		}
 		if(!$val['time']){
 			$keywords[$key]['time']='--';
@@ -230,12 +231,12 @@ function baiduseo_addpages() {
 		}else{
 			$seo =['istrue'=>0,'keywords'=>'','description'=>''];
 		}
-		//初始化百度&熊掌号
+		//初始化百度站长
 		$seo_baidu_xzh = get_option('seo_baidu_xzh');
 		if($seo_baidu_xzh){
 			$seo_baidu_xzh = json_decode($seo_baidu_xzh,true);
 		}else{
-			$seo_baidu_xzh = ['appid'=>'','token'=>'','zz_url'=>'','tokens'=>'','js_zd'=>'','auto'=>0];
+			$seo_baidu_xzh = ['zz_url'=>'','tokens'=>'','js_zd'=>'','auto'=>0];
 		}
 		//初始化sitemap
 		$sitemap = get_option('seo_baidu_sitemap');
@@ -262,21 +263,14 @@ function baiduseo_addpages() {
 			$seo_301_404_url = ['301_url'=>'','404_url'=>''];
 		}
 		//初始化批量提交数据
-		$zhou_baidu = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=2',ARRAY_A);
-    	$zhou_baidu = count($zhou_baidu);
     	$zz_baidu = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=3',ARRAY_A);
     	$zz_baidu = count($zz_baidu);
-    	$xzh_yjts = get_option('seo_baidu_xzh_yjts');
-	    $xzh_yjts = json_decode($xzh_yjts,true);
-	    $xzh_yjts['time'] = isset($xzh_yjts['time'])?$xzh_yjts['time']:'暂未推送';
-	    $xzh_yjts['xzh_tsts'] = isset($xzh_yjts['xzh_tsts'])?$xzh_yjts['xzh_tsts']:0;
-    	$xzh_yjts['xzh_kts'] = isset($xzh_yjts['xzh_kts'])?$xzh_yjts['xzh_kts']:0;
     	$zz_yjts = get_option('seo_baidu_zz_yjts');
 	    $zz_yjts = json_decode($zz_yjts,true);
 	    $zz_yjts['time'] = isset($zz_yjts['time'])?$zz_yjts['time']:'暂未推送';
 	    $zz_yjts['zz_tsts'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
     	$zz_yjts['zz_kts'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
-    	//天级推送
+    	//快速收录
     	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
 		$art = [];       	 		         	 		
 		foreach($article as $key=>$val){      		 	      	  	 		 

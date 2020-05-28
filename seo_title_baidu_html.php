@@ -16,10 +16,9 @@
 		<div class="layui-tab">
 		  <ul class="layui-tab-title tab_main">
 		    <li class="layui-this">SEO首页</li>
-		    <li>百度&熊掌号</li>
-		    <li>熊掌号批量推送</li>
-		    <li>百度站长批量推送</li>
-		    <li>天级/快速</li>
+		    <li>百度站长</li>
+		    <li>批量推送</li>
+		    <li>快速收录</li>
 		    <li>sitemap</li>
 		    <li>rotbots生成</li>
 		    <li>alt/tag内链</li>
@@ -74,23 +73,7 @@
 				
 		    </div>
 		    <div class="layui-tab-item main_list" >
-		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>熊掌号信息</legend>
-				</fieldset>
 				<form class="layui-form" action="" onsubmit="return false">
-				  
-				  <div class="layui-form-item">
-				    <label class="layui-form-label">appid</label>
-				    <div class="layui-input-block">
-				      <input type="text" name="appid"   autocomplete="off" placeholder="请输入appid" class="layui-input" value="<?php echo $seo_baidu_xzh['appid'] ?>">
-				    </div>
-				  </div>
-				  <div class="layui-form-item">
-				    <label class="layui-form-label">token</label>
-				    <div class="layui-input-block">
-				      <input type="text" name="token"   autocomplete="off" placeholder="请输入token" class="layui-input" value="<?php echo $seo_baidu_xzh['token'] ?>">
-				    </div>
-				  </div>
 				  	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 					  <legend>站长信息</legend>
 					</fieldset>
@@ -128,11 +111,7 @@
 
 				  </div>
 				  <div class="layui-form-item layui-form-text">
-			    	<div class="layui-input-block">注：熊掌号自动提交：<?php echo $zhou_baidu; ?> 条 失败0条</div>
 				    <div class="layui-input-block">站长自动提交：<?php echo $zz_baidu; ?>条 失败0条</div>
-				    <div class="layui-input-block">注：熊掌号推送自动提交开启以后，每当您发布文章是周级推送，天级推送需要在“所有文章”列表界面点击提交，选择您需要推送天级的文章。</div>
-				 
-				    
 				  </div>
 				  <div class="layui-form-item">
 				  	<input type="hidden" name="BaiduSEO" value="2">
@@ -142,54 +121,6 @@
 				    </div>
 				  </div>
 				</form>
-		    </div>
-		    <div class="layui-tab-item main_list" >
-				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>熊掌号批量推送</legend>
-				</fieldset>
-				<form class="layui-form" action="">
-				  <div class="layui-form-item layui-form-text">
-				    <label class="layui-form-label">站点域名</label>
-				    <div class="layui-input-block">
-				      <textarea placeholder="请输入站点域名（例如：www.baidu.com）" class="layui-textarea" name="url_zhou"></textarea>
-				      <span>一行一条URL</span>
-				    </div>
-
-				  </div>
-				  <div class="layui-form-item">
-				    <div class="layui-input-block">
-				    	<input type="hidden" name="BaiduSEO" value="3">
-				    	<input type="hidden" name="csrfToken" value="">
-				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo3">提交</button>
-				    </div>
-				  </div>
-				</form>
-				<div class="layui-form-item layui-form-text" style='border-top:1px solid #000;padding:20px 0px;border-bottom:1px solid #000;'>
-					<form class="layui-form" action="" onsubmit="return false">
-					<div class="layui-form-item" pane="">
-					    <label class="layui-form-label">每秒推送条数</label>
-					    <div class="layui-input-block">
-					      <input type="radio" name="xzh_num" value="200" title="200条" checked="">
-					      <input type="radio" name="xzh_num" value="300" title="300条">
-					      <input type="radio" name="xzh_num" value="500" title="500条" >
-					    </div>
-					  </div>
-					 </form>
-					 <div class="layui-progress layui-progress-big xzh_solid" lay-showpercent="true" style="display:none">
-				  
-						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
-						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
-						</div>
-					</div>
-			  		<div class="layui-input-block"><button type="button" class="layui-btn plts_xzh">一键推送</button></div>
-			  	</div>
-			    <div class="layui-form-item layui-form-text">
-				    <div class="layui-input-block">注：请在“百度&熊掌号”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
-				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $xzh_yjts['time'];?> 推送条数：<?php echo $xzh_yjts['xzh_tsts'];?>条，剩余配额：<?php echo $xzh_yjts['xzh_kts'];?>条</div>
-				    	<div class="layui-input-block">计划任务URL：<?php echo get_option('siteurl').'?BaiduSEO=1&xzh=1&zhou=1'?></div>
-					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
-
-				  </div>
 		    </div>
 		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
@@ -232,7 +163,7 @@
 			  		<div class="layui-input-block"><button type="button" class="layui-btn plts_zz">一键推送</button></div>
 			  	</div>
 			    <div class="layui-form-item layui-form-text">
-				    <div class="layui-input-block">注：请在“百度&熊掌号”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
+				    <div class="layui-input-block">注：请在“百度站长”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
 				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $zz_yjts['time'];?> 推送条数：<?php echo $zz_yjts['zz_tsts'];?>条，剩余配额：<?php echo $zz_yjts['zz_kts'];?>条</div>
 				    	<div class="layui-input-block">计划任务URL：<?php echo get_option('siteurl').'?BaiduSEO=1&zz=1&zhou=1'?></div>
 					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
@@ -241,7 +172,7 @@
 		    </div>
 		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>天级/快速</legend>
+				  <legend>快速收录</legend>
 				  
 				</fieldset>
 						<form class="layui-form" action="">
@@ -585,23 +516,6 @@ Sitemap: </textarea>';
 				</div>
 				<blockquote class="layui-elem-quote layui-text">
   					<button type="button" class="layui-btn seo_sl_cat">查询</button>
-  					<form class="layui-form" action="" onsubmit="return false">
-					<div class="layui-form-item" pane="">
-					    <label class="layui-form-label">每秒推送条数</label>
-					    <div class="layui-input-block">
-					      <input type="radio" name="wsl_xzh_num" value="200" title="200条" checked="">
-					      <input type="radio" name="wsl_xzh_num" value="300" title="300条">
-					      <input type="radio" name="wsl_xzh_num" value="500" title="500条" >
-					    </div>
-					  </div>
-					 </form>
-					 <div class="layui-progress layui-progress-big wsl_xzh_solid" lay-showpercent="true" style="display:none">
-				  
-						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
-						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
-						</div>
-					</div>
-				    <button type="button" class="layui-btn layui-btn-normal wsl_plts_xzh">一键推送未收录到熊掌号</button>
 				    <form class="layui-form" action="" onsubmit="return false">
 					<div class="layui-form-item" pane="">
 					    <label class="layui-form-label">每秒推送条数</label>

@@ -8,7 +8,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
     $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
     $result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
-     if($datatype){
+    if($datatype){
         if(isset($res['error'])){
         	if($tishi){
             echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
@@ -192,7 +192,6 @@ function  baiduseo_articlepublish($post_ID){
 	$baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
     if(isset($baidu['auto']) && ($baidu['auto']==1)){
-    	baiduseo_bdzhouts($urls,0,1,0);
 	    // //站长自动推送
 	    baiduseo_bdzzts($urls,0,1,0);
     }
@@ -201,6 +200,20 @@ function  baiduseo_articlepublish($post_ID){
     $sitemap = json_decode($seo_baidu_sitemap,true); 
     if(isset($sitemap['open']) && ($sitemap['open']==1)){
     	baiduseo_sitemapsc_1();
+    }
+    //自动关联标签
+    $tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+    foreach($tags as $k=>$v){
+	    if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($v['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',get_post($post_ID)->post_content,$matches))
+		{
+			$res = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where taxonomy="post_tag" and term_id='.$v['term_id'],ARRAY_A);
+			if($res){
+				$re = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_relationships where object_id='.$post_ID.' and term_taxonomy_id='.$res[0]['term_taxonomy_id'],ARRAY_A);
+				if(!$re){
+					$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$post_ID,'term_taxonomy_id'=>$res[0]['term_taxonomy_id']]);
+				}
+			}
+		}
     }
 }
 //文章生成是sitemap自动生成
@@ -425,25 +438,6 @@ function baiduseo_pluginaction() {
     $wpdb->query(' ALTER TABLE '.$wpdb->prefix.'baiduseo_keywords ADD COLUMN `type` int(10) DEFAULT 0');
 }
 
-//文章页添加天级推送
-function baiduseo_dayts($aioseopc){
-    $aioseopc['seotitle'] = '天级推送';
-    return $aioseopc;
-}
-function  baiduseo_articledayset($column_name,$post_id){ 
-    global $wpdb;
-
-    $var = $wpdb -> get_var("SELECT id FROM ".$wpdb->prefix."baidu_seo_day where post_id={$post_id} and type=1");
-    if($column_name=='seotitle'){
-        if($var){
-            echo '已提交';
-        }else{
-            echo '<a style="border 1px solid #ccc;padding:5px 10px;" href="admin.php?page=seo&post_id='.$post_id.'">提交</a>';
-        }
-
-    } 
-}
-
 //授权
 function baiduseo_paymoney($root){
 	$data =  $_SERVER['SERVER_NAME'];
@@ -570,8 +564,6 @@ function baiduseo_altarticlechange($type){
     }
     echo json_encode(['msg'=>1]);exit;
 }
-
-//一键推送&熊掌号
 function baiduseo_pltsxzhzz($type,$wsl=0){
     global $wpdb;
     if($wsl==1){
@@ -585,21 +577,7 @@ function baiduseo_pltsxzhzz($type,$wsl=0){
         $urls[] = get_permalink($val["ID"]);
     }
     
-    if($type==0){
-    	$count = count($urls);
-    	if($count<2000){
-    		baiduseo_bdzhouts($urls,1);exit;
-    	}
-    	for( $i=0;$i<ceil($count/1500);$i++){
-    		$start = $i*1500;
-    		$url = array_slice($urls,$start,1500);
-    		if($i+1==ceil($count/1500)){
-    			baiduseo_bdzhouts($url,1,1,1,$count);
-    		}else{
-    			baiduseo_bdzhouts($url,1,1,0);	
-    		}
-    	}
-    }elseif($type==1){
+	if($type==1){
     	$count = count($urls);
     
     	if($count<2000){
@@ -639,64 +617,7 @@ function baiduseo_pltsxzhzz_1($type,$wsl=0,$num,$page,$shyu=0){
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
     
-    if($type==0){
-    	
-    	if($article){
-		    $api = 'http://data.zz.baidu.com/urls?appid='.$baidu['appid'].'&token='.$baidu['token'].'&type=batch';
-		    $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
-		    $result = wp_remote_retrieve_body($result);
-		    $res = json_decode($result,true);
-		    if(isset($res['error'])){
-	            echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
-	        }elseif(isset($res['success'])){
-	            if(isset($res['not_same_site'])){
-	                $not_same_site = implode('\n',$res['not_same_site']);
-	                echo json_encode(['msg'=>"推送失败，原因是存在不是本站url:{$not_same_site}",'status'=>0]);exit;
-	            }elseif(isset($res['not_valid'])){
-	                $not_valid = implode('\n',$res['not_valid']);
-	                echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
-	            }else{
-	            	$tzs = get_option('timezone_string'); 
-					//设置时区
-					$tzobj = timezone_open($tzs); 
-					$now = date_create('now',$tzobj ); 
-					//获取当前时间
-					$currnetTime= date_format($now, 'Y/m/d H:i:s');
-	                foreach($urls as $key=>$val){
-		                $data_array=[
-		                    'time' =>$currnetTime,
-		                    'post_id'=>0,
-		                    'link' => $val,
-		                    'type' =>2
-		                ];
-		                $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-		            }
-	                if($wsl==0){
-	                	if($count>0){
-	                		$data['xzh_tsts']=$count;
-	                	}else{
-	                		$data['xzh_tsts']=$res['success_batch'];
-	                	}
-		                $data['xzh_kts']=$res['remain_batch'];
-		                $data['time']= $currnetTime;
-		                $baidu = get_option('seo_baidu_xzh_yjts');
-		
-		                if($baidu){
-		                  update_option('seo_baidu_xzh_yjts',json_encode($data));
-		                }else{
-		                  add_option('seo_baidu_xzh_yjts',json_encode($data));
-		                }
-		            }
-		           
-		            echo json_encode(['msg'=>1,'num'=>$num,'percent'=>round(100*($no+count($article))/$count,2).'%','status'=>1,'shyu'=>$res['remain_batch']]);exit; 
-		            
-	            
-	            }
-	        }
-    	}else{
-    		echo json_encode(['msg'=>"推送成功，推送成功：{$count}条，剩余配额：{$shyu}条",'status'=>0]);exit;
-    	}
-    }elseif($type==1){
+    if($type==1){
     	
     	if($article){
 	    	$baidu = get_option('seo_baidu_xzh');
@@ -757,60 +678,19 @@ function baiduseo_pltsxzhzz_1($type,$wsl=0,$num,$page,$shyu=0){
     }
     
 }
-//天级推送提交
+//快速收录提交
 function baiduseo_bddayts($urls,$post_id,$tishi=1){
     global $wpdb;
     $baidu = get_option('seo_baidu_xzh');
     $baidu = json_decode($baidu,true);
-    $api = 'http://data.zz.baidu.com/urls?appid='.$baidu['appid'].'&token='.$baidu['token'].'&type=realtime';
-    $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
-    $result = wp_remote_retrieve_body($result);
+	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
+	$result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
+	$result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
     if(isset($res['error'])){
-    	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
-    	$result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
-    	$result = wp_remote_retrieve_body($result);
-        $res = json_decode($result,true);
-        if(isset($res['error'])){
-        	if($tishi==1){
-        		echo json_encode(['msg'=>"推送失败，请检查您的熊掌号信息及站长信息是否正确，如有疑问可联系客服。",'status'=>0]);exit;
-        	}
-        }elseif(isset($res['success'])){
-	        if(isset($res['not_same_site'])){
-	            $not_same_site = implode('\n',$res['not_same_site']);
-	            if($tishi==1){
-	            	echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
-	            }
-	        }elseif(isset($res['not_valid'])){
-	            $not_valid = implode('\n',$res['not_valid']);
-	             if($tishi==1){
-	            	echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
-	             }
-	        }else{
-	        	 $tzs = get_option('timezone_string'); 
-				//设置时区
-				$tzobj = timezone_open($tzs); 
-				$now = date_create('now',$tzobj ); 
-				//获取当前时间
-				$currnetTime= date_format($now, 'Y/m/d H:i:s');
-	            $data_array=[
-	                'time' => $currnetTime,
-	                'post_id'=>intval($post_id),
-	                'link' => $urls[0]
-	            ];
-				if($res['remain_daily']==0){
-					 if($tishi==1){
-						echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
-					 }
-				}else{
-					$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-					if($tishi==1){
-	            		echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
-					}
-				}
-	            
-	        }
-	    }
+    	if($tishi==1){
+    		echo json_encode(['msg'=>$res['message'],'status'=>0]);exit;
+    	}
     }elseif(isset($res['success'])){
         if(isset($res['not_same_site'])){
             $not_same_site = implode('\n',$res['not_same_site']);
@@ -819,9 +699,9 @@ function baiduseo_bddayts($urls,$post_id,$tishi=1){
             }
         }elseif(isset($res['not_valid'])){
             $not_valid = implode('\n',$res['not_valid']);
-            if($tishi==1){
+             if($tishi==1){
             	echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
-            }
+             }
         }else{
         	 $tzs = get_option('timezone_string'); 
 			//设置时区
@@ -834,133 +714,20 @@ function baiduseo_bddayts($urls,$post_id,$tishi=1){
                 'post_id'=>intval($post_id),
                 'link' => $urls[0]
             ];
-			if($res['remain_realtime']==0){
-				$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
-		    	$result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
-		    	$result = wp_remote_retrieve_body($result);
-		        $res = json_decode($result,true);
-		        if(isset($res['error'])){
-		        	if($tishi==1){
-		        	echo json_encode(['msg'=>"推送失败，请检查您的熊掌号信息及站长信息是否正确，如有疑问可联系客服。",'status'=>0]);exit;
-		        	}
-		        }elseif(isset($res['success'])){
-			        if(isset($res['not_same_site'])){
-			            $not_same_site = implode('\n',$res['not_same_site']);
-			            if($tishi==1){
-			            echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
-			            }
-			        }elseif(isset($res['not_valid'])){
-			            $not_valid = implode('\n',$res['not_valid']);
-			            if($tishi==1){
-			            echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
-			            }
-			        }else{
-			        	 $tzs = get_option('timezone_string'); 
-						//设置时区
-						$tzobj = timezone_open($tzs); 
-						$now = date_create('now',$tzobj ); 
-						//获取当前时间
-						$currnetTime= date_format($now, 'Y/m/d H:i:s');
-			            $data_array=[
-			                'time' => $currnetTime,
-			                'post_id'=>intval($post_id),
-			                'link' => $urls[0]
-			            ];
-						if($res['remain_daily']==0){
-							if($tishi==1){
-							echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
-							}
-						}else{
-							$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-							if($tishi==1){
-			            	echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
-							}
-						}
-			            
-			        }
-			    }
+			if($res['remain_daily']==0){
+				 if($tishi==1){
+					echo json_encode(['msg'=>"配额超出，请勿重复提交！",'status'=>1]);exit;
+				 }
 			}else{
 				$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-
-            	echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_realtime']}条",'status'=>1]);exit;
+				if($tishi==1){
+            		echo json_encode(['msg'=>"推送成功,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+				}
 			}
-            
         }
     }
-  
 }
 
-//周级提交
-function baiduseo_bdzhouts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
-     global $wpdb;
-    $baidu = get_option('seo_baidu_xzh');
-    $baidu = json_decode($baidu,true);
-    $api = 'http://data.zz.baidu.com/urls?appid='.$baidu['appid'].'&token='.$baidu['token'].'&type=batch';
-    $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
-    $result = wp_remote_retrieve_body($result);
-    $res = json_decode($result,true);
-    if($datatype){
-
-        if(isset($res['error'])){
-        	if($tishi){
-            echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
-        	}
-        }elseif(isset($res['success'])){
-            if(isset($res['not_same_site'])){
-                $not_same_site = implode('\n',$res['not_same_site']);
-                if($tishi){
-                echo json_encode(['msg'=>"推送失败，原因是存在不是本站url:{$not_same_site}",'status'=>0]);exit;
-                }
-            }elseif(isset($res['not_valid'])){
-                $not_valid = implode('\n',$res['not_valid']);
-                if($tishi){
-                echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
-                }
-            }else{
-            	$tzs = get_option('timezone_string'); 
-				//设置时区
-				$tzobj = timezone_open($tzs); 
-				$now = date_create('now',$tzobj ); 
-				//获取当前时间
-				$currnetTime= date_format($now, 'Y/m/d H:i:s');
-                foreach($urls as $key=>$val){
-	                $data_array=[
-	                    'time' =>$currnetTime,
-	                    'post_id'=>0,
-	                    'link' => $val,
-	                    'type' =>2
-	                ];
-	                $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
-	            }
-                if($type==1){
-                	if($count>0){
-                		$data['xzh_tsts']=$count;
-                	}else{
-                		$data['xzh_tsts']=$res['success_batch'];
-                	}
-	                $data['xzh_kts']=$res['remain_batch'];
-	                $data['time']= $currnetTime;
-	                $baidu = get_option('seo_baidu_xzh_yjts');
-	
-	                if($baidu){
-	                  update_option('seo_baidu_xzh_yjts',json_encode($data));
-	                }else{
-	                  add_option('seo_baidu_xzh_yjts',json_encode($data));
-	                }
-	            }
-	            if($tishi){
-		            if($count>0){
-		            	echo json_encode(['msg'=>"推送成功，推送成功：{$count}条，剩余配额：{$res['remain_batch']}条",'status'=>1]);exit;
-		            }else{
-		            	echo json_encode(['msg'=>"推送成功，推送成功：{$res['success_batch']}条，剩余配额：{$res['remain_batch']}条",'status'=>1]);exit;
-		            }
-	            }
-                
-            }
-        }
-    }
-    
-}
 
 //设置首页seo
 function  baiduseo_mainpage(){
@@ -1036,17 +803,13 @@ function baiduseo_zhizhu($type){
 }
 //计划任务
 function BaiduSEO_plan_renwu(){
-	if(isset($_GET['xzh'])){
-		baiduseo_pltsxzhzz(0);
-	}elseif($_GET['zz']){
+	if($_GET['zz']){
 		baiduseo_pltsxzhzz(1);
 	}
 }
 //关键词排名
 function BaiduSEO_keywords($keywords){
 	global $wpdb;
-
-	
 	$keywords = json_decode($keywords,true);
 	$type = isset($keywords[0]['type'])?$keywords[0]['type']:0;
 	$res = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where keywords="'.$keywords[0]['keywords'].'" and type="'.$type.'"',ARRAY_A);

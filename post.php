@@ -20,12 +20,10 @@ if(isset($_POST['data'])){
             	}   				  	       	   	
 				echo json_encode(['msg'=>1]);exit;       	 		     	   			 
 				break;    			 				     	  	 	 
-			case 2://熊掌号&站长保存 
+			case 2://站长保存 
 				
 				if(isset($data['close'])){    				  		      					 
 					 $seo_baidu_xzh =[     		         	      	
-		                'appid'=>$data['appid'],     	  		      						 	
-		                'token'=>$data['token'],    	   				     	 	  		
 		                'zz_url'=>$data['zz_url'],     	 		           		  
 		                'auto'=>1,      		 	 	     	 		  	
 		                'tokens'=>$data['tokens'],    		   		     			    	
@@ -33,8 +31,6 @@ if(isset($_POST['data'])){
 		            ];     	 	  		     	     	
 				}else{    	  	 			    				 		 
 					 $seo_baidu_xzh =[    	 		  		    			    	
-		                'appid'=>$data['appid'],    	     	      		 	 	 
-		                'token'=>$data['token'],     			 	         	 	  
 		                'zz_url'=>$data['zz_url'],     	 			      	   	  	
 		                'auto'=>0,    	 					       		  	 
 		                'tokens'=>$data['tokens'],    			  		        				 
@@ -50,11 +46,6 @@ if(isset($_POST['data'])){
 	            }  			   	       				  
                 echo json_encode(['msg'=>1]);exit;      	    	      			 	 
 				break;     				 	       		 	  
-			case 3: 
-			
-				$urls = explode("\n",$data['url_zhou']);    		    	       				  
-				baiduseo_bdzhouts($urls);exit;    	 						    	   		  
-				break;    	 		 	       				   
 			case 4: 
 			
 				$urls = explode("\n",$data['url_zhan']);     			 	       		 				
@@ -456,16 +447,7 @@ if(isset($_POST['data'])){
 						
 						
 						if($data['plts']==1){    	 	 			     	 		 			
-		                    if($data['type']=='xzh'){    	 	         	 		 	  
-		                        if(isset($data['wsl']) && $data['wsl']){
-		                        	
-		                            echo baiduseo_pltsxzhzz_1(0,1,$data['num'],$data['page'],$data['shyu']);exit;           		       			 		
-		                        }else{     				       		 	  		
-		    	 	 	  	     			 	 	
-		                            echo baiduseo_pltsxzhzz_1(0,0,$data['num'],$data['page'],$data['shyu']); exit;      		 	 	       	 		 
-		                        }      		  	         		 	
-		                            								    	  		 		
-		                    }elseif($data['type']=='zz'){    		     	     	 	 	  
+		                    if($data['type']=='zz'){    		     	     	 	 	  
 		                        if(isset($data['wsl']) && $data['wsl']){    			    	    			 			 
 		                            echo baiduseo_pltsxzhzz_1(1,1,$data['num'],$data['page'],$data['shyu']); exit;     		  	      			 	 		
 		                        }else{    	  					       	   	
@@ -482,13 +464,13 @@ if(isset($_POST['data'])){
 				}   	       		 		
                        	        				 		
                 break;    		 	           					
-            case 11:
+             case 11:
             	
                 $url = get_permalink($data['id']);
 		        $urls =explode(',',$url);
 		        baiduseo_bddayts($urls,$data['id']);exit;  	 	 	 		     	    		
     		 					    		 	    
-                break; 
+                break;
             case 12:
             	if($pay){
 					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
@@ -709,6 +691,15 @@ if(isset($_POST['data'])){
                 	$id = $wpdb->insert_id;
                 	$wpdb->update($wpdb->prefix . 'terms',['slug'=>$id],['term_id'=>$id]);
                 	$wpdb->insert($wpdb->prefix."term_taxonomy",['term_id'=>$id,'taxonomy'=>'post_tag']);
+                	$id_1 = $wpdb->insert_id;
+                	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit 10000',ARRAY_A);
+                	
+                	foreach($article as $k=>$v){
+                		if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($data['tag']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$v['post_content'],$matches))
+	                	{
+	                		$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$v['ID'],'term_taxonomy_id'=>$id_1]);	
+	                	}
+                	}
                 	echo json_encode(['msg'=>1,'tag'=>$data['tag'],'url'=>$data['url']]);exit;	 
                 }else{    	  	 	      	  	 	  
                 	echo json_encode(['msg'=>0]);exit;    		 	 		     	 	    	
