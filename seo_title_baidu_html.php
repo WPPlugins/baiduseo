@@ -400,14 +400,27 @@ Sitemap: </textarea>';
 				    <label class="layui-form-label">内链</label>
 				    <div class="layui-input-block">
 				    	<?php 
-				    		if($Tag_manage['open']==0){      		   	    				 			    				  	 
-				      			echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" >';	       	  			 
+				    		if(isset($Tag_manage['open'])&& $Tag_manage['open']){      		   	    				 		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
 				      		}else{    	   		      	 	    	    			 		 	
-				      			echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';	 		
+				      			 echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" >';		
 				      		}        	     
 				      	?>	        		 	  
 				      		
 				      	<span style="color:red;vertical-align:middle">提示：开启后所有标签拥有标签页超链</span>
+				    </div>
+				    
+				  </div>
+				  <div class="layui-form-item">
+				    <label class="layui-form-label">自动添加</label>
+				    <div class="layui-input-block">
+				    	<?php 
+				    		if(isset($Tag_manage['auto'])&& $Tag_manage['auto']){      		   	    				 		echo '<input type="checkbox" name="auto" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
+				      		}else{    	   		      	 	    	    			 		 	
+				      			 echo '<input type="checkbox" name="auto" lay-skin="switch" lay-text="ON|OFF" >';		
+				      		}            	     
+				      	?>	        		 	  
+				      		
+				      	<span style="color:red;vertical-align:middle">提示：开启后添加标签、发布文章、修改文章、文章与标签会自动关联</span>
 				    </div>
 				    
 				  </div>

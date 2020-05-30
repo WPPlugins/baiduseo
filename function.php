@@ -202,18 +202,32 @@ function  baiduseo_articlepublish($post_ID){
     	baiduseo_sitemapsc_1();
     }
     //自动关联标签
-    $tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
-    foreach($tags as $k=>$v){
-	    if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($v['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',get_post($post_ID)->post_content,$matches))
-		{
-			$res = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where taxonomy="post_tag" and term_id='.$v['term_id'],ARRAY_A);
-			if($res){
-				$re = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_relationships where object_id='.$post_ID.' and term_taxonomy_id='.$res[0]['term_taxonomy_id'],ARRAY_A);
-				if(!$re){
-					$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$post_ID,'term_taxonomy_id'=>$res[0]['term_taxonomy_id']]);
-				}
-			}
-		}
+    $baiduseo_tag_manage = get_option('baiduseo_tag_manage');
+    
+    if($baiduseo_tag_manage){
+        $baiduseo_tag_manage = json_decode($baiduseo_tag_manage,true);
+        if(isset($baiduseo_tag_manage['auto']) && $baiduseo_tag_manage['auto']){
+            $tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+            
+            foreach($tags as $k=>$v){
+        	    if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($v['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',get_post($post_ID)->post_content,$matches))
+        		{
+        			$res = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where taxonomy="post_tag" and term_id='.$v['term_id'],ARRAY_A);
+        			if($res){
+        				$re = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_relationships where object_id='.$post_ID.' and term_taxonomy_id='.$res[0]['term_taxonomy_id'],ARRAY_A);
+        				
+        				if(!$re){
+        				    
+        					$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$post_ID,'term_taxonomy_id'=>$res[0]['term_taxonomy_id']]);
+        					$term_taxonomy = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where  term_taxonomy_id='.$res[0]['term_taxonomy_id'] ,ARRAY_A);
+        				
+        	                $count = $term_taxonomy[0]['count']+1;
+        	                $res = $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$count],['term_taxonomy_id'=>$res[0]['term_taxonomy_id']]);
+        				}
+        			}
+        		}
+            }
+        }
     }
 }
 //文章生成是sitemap自动生成
