@@ -1,17 +1,17 @@
-=== 百度站长SEO合集 ===
+﻿=== 百度站长SEO合集 ===
 Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
-Tags: baidu, 百度, 百度站长平台, tag标签内链, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, 熊掌号, 天级推送, 周级推送，sitemap，百度收录查询，图片alt标签，301/404，一键推送。
+Tags: baidu, 百度, 百度站长平台, tag标签内链, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, sitemap, 百度收录查询, 图片alt标签, 301/404, 一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
 == Description ==
 含百度站长、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-
+<a href="https://www.seohnzz.com/archives/226.html" rel="friend" title="插件教程说明"><b>SEO合集插件视频教程</b></a>
 1、首页关键词
 
 因为wordpress只有title网站标题的设定，没有keywords,description的设定，也就是关键词和描述。特地增加该功能增加权重，及领域区分。
@@ -62,7 +62,10 @@ Sitemap推送功能也是百度站长URL提交功能之一，自动读取文章�
 
 15、增加tag标签内链添加功能，可以指定关键词让所有文章内包含该关键词的字段拥有超链。该功能是有两种，指定跳转超链，或者自动跳转标签页，这是SEO高阶玩家的必备神器！
 
-**温馨提示**：上述部分功能，都为初始版本如果出现BUG问题请及时联系我们网址：www.seohnzz.com
+**温馨提示**：
+上述部分功能，都为初始版本如果出现BUG问题请及时联系我们网址：<a href="https://www.seohnzz.com" rel="friend" title="沃之涛官网">www.seohnzz.com</a>
+需要注意本插件需要依赖于第三方授权才可以正常使用授权地址：<a href="https://www.seohnzz.com" rel="friend" title="授权">wp.seohnzz.com</a>
+在使用我们插件的同时请阅读我们的第三方用户服务协议条款：<a href="http://wp.seohnzz.com/mch/index/server" rel="friend" title="服务协议条款"><b>服务协议条款</b></a>
 
 
 == Installation ==
@@ -152,6 +155,8 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 12.tag标签内链功能
 
 == Changelog ==
+= 0.1.5 =（2020/06/2）
+*更新官方要求问题
 = 0.1.4 =（2020/05/30）
 *增加tag标签功能开启或关闭发布文章关联标签功能
 = 0.1.3 =（2020/05/28）

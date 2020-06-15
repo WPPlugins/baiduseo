@@ -1,4 +1,4 @@
-
+<?php if(!defined('ABSPATH'))exit;?>
 <div id="divMain">
   <div class="divHeader"><?php echo $blogtitle;?></div>
   <div class="SubMenu">
@@ -38,10 +38,10 @@
 				    <label class="layui-form-label">是否开启</label>
 				    <div class="layui-input-block">
 				    	<?php 
-				    		if($seo['istrue']==0){      		   	    				 			
-				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';	  
+				    		if(isset($seo['istrue'])&&($seo['istrue']==1)){      		   	    				 		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	
+				      				  
 				      		}else{    	   		      	 	    	
-				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	  
+				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';	  
 				      		}     				 		     	  	 		
 				      	?>
 				    </div>
@@ -58,12 +58,13 @@
 				  <div class="layui-form-item layui-form-text">
 				    <label class="layui-form-label">首页描述</label>
 				    <div class="layui-input-block">
-				      <textarea placeholder="请输入首页描述" lay-verify="required" class="layui-textarea" name="description"><?php echo $seo['description']; ?></textarea>
+				      <textarea placeholder="请输入首页描述" lay-verify="required" class="layui-textarea" name="description"><?php echo esc_textarea($seo['description']); ?></textarea>
 				    </div>
 				  </div>
 				  <div class="layui-form-item">
 				  	<input type="hidden" name="BaiduSEO" value="1">
-				  	<input type="hidden" name="csrfToken" value="">
+				  	<input type="hidden" name="action" value="BaiduSEO">
+				  	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				    <div class="layui-input-block">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo1">保存</button>
 				    </div>
@@ -93,7 +94,7 @@
 				    <label class="layui-form-label">自动推送</label>
 				    <div class="layui-input-block">
 				    	<?php 
-				    		if($seo_baidu_xzh['auto']==0){    		 	 		       				  
+				    		if(isset($seo_baidu_xzh['auto']) && ($seo_baidu_xzh['auto']==0)){    		 	 		       				  
 				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';    			 	 		       		  	
 				    		}else{     		  	 	       		   
 				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	  			 	     	  	   
@@ -115,7 +116,8 @@
 				  </div>
 				  <div class="layui-form-item">
 				  	<input type="hidden" name="BaiduSEO" value="2">
-				  	<input type="hidden" name="csrfToken" value="">
+				  	<input type="hidden" name="action" value="BaiduSEO">
+				  	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				    <div class="layui-input-block">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo2">保存</button>
 				    </div>
@@ -138,7 +140,8 @@
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="4">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo4">提交</button>
 				    </div>
 				  </div>
@@ -180,7 +183,7 @@
 				    <label class="layui-form-label">自动推送</label>
 				    <div class="layui-input-block">
 				     <?php 
-				    		if(isset($baiduseo_day_ts)&& $baiduseo_day_ts['auto']==1){    	 	    	      				 	    					 	      		 				
+				    		if(isset($baiduseo_day_ts) && ($baiduseo_day_ts['auto']==1)){    	 	    	      				 	    					 	      		 				
 				    			 echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	   			     	 	  	 	      	 		 	       					
 				    		}else{    	  	         		  	      				          	 				
 				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     				  	      	 		 	    	   		 	     			 		 
@@ -194,6 +197,8 @@
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="21">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo21">提交</button>
 				    </div>
 				  </div>
@@ -258,7 +263,7 @@
 				  <div class="layui-form-item auto_sc" <?php if(isset($sitemap['site_auto']) && $sitemap['site_auto']==1){ echo 'style="display:block"';}else{echo 'style="display:none"';}?>style="display:none">
 				    <label class="layui-form-label">自动生成</label>
 				    <div class="layui-input-block">
-				    	<?php if(isset($sitemap['open']) && $sitemap['open']==1){
+				    	<?php if(isset($sitemap['open']) && ($sitemap['open']==1)){
 				    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
 				    	}else{    		 	        	   			 
 				    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
@@ -298,7 +303,8 @@
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="5">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo5">保存</button>
 				    </div>
 				  </div>
@@ -352,7 +358,8 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="6">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo6">保存</button>
 				    </div>
 				  </div>
@@ -387,7 +394,8 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="7">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo7">提交</button>
 				    </div>
 				  </div>
@@ -400,7 +408,7 @@ Sitemap: </textarea>';
 				    <label class="layui-form-label">内链</label>
 				    <div class="layui-input-block">
 				    	<?php 
-				    		if(isset($Tag_manage['open'])&& $Tag_manage['open']){      		   	    				 		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
+				    		if(isset($Tag_manage['open'])&& ($Tag_manage['open']==1)){      		   	    				 		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
 				      		}else{    	   		      	 	    	    			 		 	
 				      			 echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" >';		
 				      		}        	     
@@ -414,7 +422,7 @@ Sitemap: </textarea>';
 				    <label class="layui-form-label">自动添加</label>
 				    <div class="layui-input-block">
 				    	<?php 
-				    		if(isset($Tag_manage['auto'])&& $Tag_manage['auto']){      		   	    				 		echo '<input type="checkbox" name="auto" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
+				    		if(isset($Tag_manage['auto'])&& ($Tag_manage['auto']==1)){      		   	    				 		echo '<input type="checkbox" name="auto" lay-skin="switch" lay-text="ON|OFF" checked="">';		    				  	 
 				      		}else{    	   		      	 	    	    			 		 	
 				      			 echo '<input type="checkbox" name="auto" lay-skin="switch" lay-text="ON|OFF" >';		
 				      		}            	     
@@ -444,6 +452,8 @@ Sitemap: </textarea>';
 				</div>
 				<div class="layui-form-item" style="margin-top:50px">
 				  	<input type="hidden" name="BaiduSEO" value="19">
+				  	<input type="hidden" name="action" value="BaiduSEO">
+				  	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				    <div class="layui-input-block">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo1">保存</button>
 				      <a class="layui-btn layui-btn-normal" href="/wp-admin/edit-tags.php?taxonomy=post_tag" style="color:#fff">标签列表</a>
@@ -498,7 +508,8 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="8">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo8">提交</button>
 				    </div>
 				  </div>
@@ -605,7 +616,8 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="12">
-				    	<input type="hidden" name="csrfToken" value="">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo12">提交</button>
 				    </div>
 				  </div>
@@ -704,7 +716,7 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <label class="layui-form-label">是否开启</label>
 				    <div class="layui-input-block">
-				    	<?php if(isset($silian['site_auto']) && $silian['site_auto']==1){
+				    	<?php if(isset($silian['site_auto']) && ($silian['site_auto']==1)){
 				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
 				    	}else{    		 	        	   			 
 				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
@@ -742,7 +754,8 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="14">
-				    	
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo14">保存</button>
 				    </div>
 				  </div>
@@ -839,13 +852,12 @@ Sitemap: </textarea>';
 		    $(this).addClass(DISABLED);
 			seo_sl_cat(1,element,page);
 		  })
-
 		 	function seo_sl_cat(num,element,page){
 	        	
         		$.ajax({
 	        		url:'',
 	        		type:'post',
-	        		data:{data:'{"seo":"1","BaiduSEO":"9","seo_url_sl":"1","num":"'+num+'","page":"'+page+'"}'},
+	        		data:{data:'{"seo":"1","BaiduSEO":"9","seo_url_sl":"1","num":"'+num+'","page":"'+page+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 	        		dataType: 'json',
 	        		success:function(data){
 	        			var clock='';
@@ -961,7 +973,7 @@ Sitemap: </textarea>';
 					});
 					$.ajax({
 				  		url:'',
-				  		data:{data:'{"BaiduSEO":"16","keywords":"'+keywords+'","type":"'+type+'"}'},
+				  		data:{data:'{"BaiduSEO":"16","keywords":"'+keywords+'","type":"'+type+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 				  		type:'post',
 				  		dataType:'json',
 				  		success:function(data){
@@ -1176,7 +1188,7 @@ Sitemap: </textarea>';
 				}, function(){
 				   	$.ajax({
 				  		url:'',
-				  		data:{data:'{"BaiduSEO":"13"}'},
+				  		data:{data:'{"BaiduSEO":"13","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 				  		type:'post',
 				  		dataType:'json',
 				  		success:function(data){
@@ -1318,12 +1330,12 @@ Sitemap: </textarea>';
 			  
 			  	if(data_list){
 			  		if(open){
-			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+',"open":'+open+'}' ;
+			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+',"open":'+open+',"nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}' ;
 			  		}else{
-			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+'}' ;
+			  			var data_local = '{"BaiduSEO":"5","close":1,"page":'+num+',"nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}' ;
 			  		}
 			  	}else{
-			  		var data_local = '{"BaiduSEO":"5","page":'+num+'}';
+			  		var data_local = '{"BaiduSEO":"5","page":'+num+',"nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}';
 			  	}
         		$.ajax({
 	        		url:'',
@@ -1526,7 +1538,7 @@ Sitemap: </textarea>';
 				  	var url = $(this).prev('.layui-input-inline').find('input[name="url"]').val();
 				  	$.ajax({
 				  		url:'',
-				  		data:{data:'{"BaiduSEO":20,"tag":"'+tag+'","url":"'+url+'"}'},
+				  		data:{data:'{"BaiduSEO":20,"tag":"'+tag+'","url":"'+url+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 				  		type:'post',
 				  		dataType:'json',
 				  		success:function(data){
@@ -1566,10 +1578,10 @@ Sitemap: </textarea>';
 			  function silian_cat(data_list,num,silian,silian_num=0){
 			  	if(data_list){
 			  	
-			  			var data_local = '{"BaiduSEO":"14","close":1,"page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'"}' ;
+			  			var data_local = '{"BaiduSEO":"14","close":1,"page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}' ;
 			  	
 			  	}else{
-			  		var data_local = '{"BaiduSEO":"14","page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'"}';
+			  		var data_local = '{"BaiduSEO":"14","page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}';
 			  	}
         		$.ajax({
 	        		url:'',
@@ -1620,7 +1632,7 @@ Sitemap: </textarea>';
 		        	$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'"}'},
+		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
 		        			var clo='';
@@ -1661,7 +1673,7 @@ Sitemap: </textarea>';
 		        	$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"zz","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'"}'},
+		        		data:{data:'{"plts":"1","type":"zz","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
 		        			var clo='';
@@ -1698,7 +1710,7 @@ Sitemap: </textarea>';
 				  	$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"id":"'+id+'","BaiduSEO":"11"}'},
+		        		data:{data:'{"id":"'+id+'","BaiduSEO":"11","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
 		        			if(data.msg==3){
@@ -1737,7 +1749,7 @@ Sitemap: </textarea>';
 			  			$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"BaiduSEO":"15"}'},
+		        		data:{data:'{"BaiduSEO":"15","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
 		        			if(data.msg==3){
@@ -1771,7 +1783,7 @@ Sitemap: </textarea>';
 			  		$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"BaiduSEO":"18","id":'+id+'}'},
+		        		data:{data:'{"BaiduSEO":"18","id":'+id+',"nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
 		        			if(data.msg==3){
