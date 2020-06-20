@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.5
+Version: 0.1.6
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -228,8 +228,13 @@ if($_POST){
     }
     
 }
-wp_enqueue_style( 'layui',  plugin_dir_url( __FILE__ ). 'layui/css/layui.css',false,'','all');
-wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'layui/layui.js', '', '', false);
+add_action( 'admin_enqueue_scripts', 'baiduseo_enqueue' );
+function baiduseo_enqueue($hook){
+    if( 'toplevel_page_baiduseo' != $hook ) return;
+    wp_enqueue_style( 'layui',  plugin_dir_url( __FILE__ ). 'layui/css/layui.css',false,'','all');
+    wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'layui/layui.js', '', '', false);
+}
+
 
 }
 //添加菜单栏
@@ -316,6 +321,8 @@ function baiduseo_addpages() {
 		if(!$baiduseo_day_ts || (!is_array($baiduseo_day_ts))){
 			$baiduseo_day_ts = [];
 		}
+        $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
+        $baiduseo_dayts_num = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A));
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }

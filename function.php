@@ -11,7 +11,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
     if($datatype){
         if(isset($res['error'])){
         	if($tishi){
-            echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
+                echo json_encode(['msg'=>"推送失败，原因是{$res['message']}",'status'=>0]);exit;
         	}
         }elseif(isset($res['success'])){
             if(isset($res['not_same_site'])){
@@ -177,6 +177,7 @@ function baiduseo_jszdts(){
 //文章发布时的调用
 function  baiduseo_articlepublish($post_ID){
     global $wpdb;
+    //ini_set('memory_limit','512M');
     //周级推送
     $url = get_permalink($post_ID);
     $urls =explode(',',$url);
@@ -265,7 +266,7 @@ function baiduseo_sitemapsc_1(){
                 $xml .= "<changefreq>daily</changefreq>\n";
                 $xml .= "<priority>1.0</priority>\n";
                 $xml .= "</url>\n";
-                $html .="<li><a href='".get_option('siteurl')."'>首页</a></li>\n";
+                $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
 	         }
 	         foreach($article2 as $key=>$val){
 	            
@@ -287,7 +288,7 @@ function baiduseo_sitemapsc_1(){
 	                $xml .= "</url>\n";
 	              
 	            } 
-	            $html .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
+	            $html .="<li>".$val['post_date_gmt']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
 	           
 	        }
 	        $xml .='</urlset>';
@@ -348,7 +349,7 @@ function  baiduseo_sitemapsc($page=1){
 	                $xml .= "<changefreq>daily</changefreq>\n";
 	                $xml .= "<priority>1.0</priority>\n";
 	                $xml .= "</url>\n";
-	                $html .="<li><a href='".get_option('siteurl')."'>首页</a></li>\n";
+	                $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
 	           }
 	        foreach($article as $key=>$val){
 	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
@@ -369,7 +370,7 @@ function  baiduseo_sitemapsc($page=1){
 	                $xml .= "</url>\n";
 	              
 	            } 
-	            $html .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
+	            $html .="<li>".$val['post_date_gmt']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
 	           
 	        }
 	        $xml .='</urlset>';
@@ -546,11 +547,11 @@ function baiduseo_baiduquery($url,$post_title,$in_cron = false){
 
         $http = wp_remote_get($search_url,$defaults);
 
-        if(200 == $http['response']['code'] && preg_match('#<title>百度安全验证</title>#is',$http['body'])){
+        if( !is_wp_error($http) && isset($http['response']['code']) && isset($http['body']) &&　200 == $http['response']['code'] && preg_match('#<title>百度安全验证</title>#is',$http['body'])){
             break;
         }
 
-      if(!is_wp_error($http) && 200 == $http['response']['code'] && !preg_match('#没有找到#is',$http['body']) && preg_match('#百度快照#is',$http['body'])){
+      if(!is_wp_error($http) && isset($http['response']['code']) && 200 == $http['response']['code'] && !preg_match('#没有找到#is',$http['body']) && preg_match('#百度快照#is',$http['body'])){
             return true;
         }
     }while(false);
@@ -560,7 +561,7 @@ function baiduseo_baiduquery($url,$post_title,$in_cron = false){
         sleep(1);
         $http = wp_remote_get($search_url2,$defaults);
 
-        if(preg_match('#<title>百度安全验证</title>#is',$http['body'])){
+        if(!is_wp_error($http) && isset($http['response']['code']) && isset($http['body']) &&　200 == $http['response']['code'] && preg_match('#<title>百度安全验证</title>#is',$http['body'])){
             return false;
         }
 
@@ -713,17 +714,23 @@ function baiduseo_bddayts($urls,$post_id,$tishi=1){
     $res = json_decode($result,true);
     if(isset($res['error'])){
     	if($tishi==1){
-    		echo json_encode(['msg'=>$res['message'],'status'=>0]);exit;
+    		if($res['message']=='over quota'){
+                echo json_encode(['msg'=>'当日配额已用完！','status'=>0]);exit;
+            }else{
+                echo json_encode(['msg'=>$res['message'],'status'=>0]);exit;
+            }
     	}
     }elseif(isset($res['success'])){
         if(isset($res['not_same_site'])){
             $not_same_site = implode('\n',$res['not_same_site']);
             if($tishi==1){
-            	echo "<script>alert('推送失败，原因是存在不是本站url:{$not_same_site}');</script>";
+                echo json_encode(['msg'=>"推送失败，原因是存在不是本站url:{$not_same_site}",'status'=>0]);exit;
+            
             }
         }elseif(isset($res['not_valid'])){
             $not_valid = implode('\n',$res['not_valid']);
              if($tishi==1){
+                 	
             	echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
              }
         }else{
@@ -825,8 +832,58 @@ function baiduseo_zhizhu($type){
 }
 //计划任务
 function BaiduSEO_plan_renwu(){
-	if($_GET['zz']){
+	if(isset($_GET['zz']) && $_GET['zz']){
 		baiduseo_pltsxzhzz(1);
+	}elseif(isset($_GET['dayts']) && $_GET['dayts']){
+	    global $wpdb;
+	    global $wp_rewrite;
+	    if(!$wp_rewrite){
+	       include_once ('wp-includes/class-wp-rewrite.php');
+	       $wp_rewrite = new wp_rewrite();
+	    }
+	    $article = $wpdb->get_results('select p.*,b.id from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null  order by p.ID desc limit 100',ARRAY_A);
+		$baidu = get_option('seo_baidu_xzh');
+		if(isset($baidu['zz_url']) && isset($baidu['tokens'])){
+		    
+        	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
+            foreach($article as $key=>$val){
+                
+                $result = wp_remote_post($api,['body'=>get_permalink($val["ID"])]);
+               
+            	$result = wp_remote_retrieve_body($result);
+                $res = json_decode($result,true);
+                 
+                if(isset($res['error'])){
+                    break;
+                }elseif(isset($res['success'])){
+                    if(isset($res['not_same_site'])){
+                        
+                        break;
+                    }elseif(isset($res['not_valid'])){
+                        break;
+                        
+                    }else{
+                    	$tzs = get_option('timezone_string'); 
+            			//设置时区
+            			$tzobj = timezone_open($tzs); 
+            			$now = date_create('now',$tzobj ); 
+            			//获取当前时间
+            			$currnetTime= date_format($now, 'Y/m/d H:i:s');
+                        $data_array=[
+                            'time' => $currnetTime,
+                            'post_id'=>intval($val["ID"]),
+                            'link' => get_permalink($val["ID"])
+                        ];
+            			if($res['remain_daily']==0){
+            			    $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
+            				break;
+            			}
+            			
+                        $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
+                    }
+                }
+            }
+		}
 	}
 }
 //关键词排名
@@ -840,9 +897,10 @@ function BaiduSEO_keywords($keywords){
 function BaiduSEO_addlink($content){
 	global $wpdb;
 	$Tag_manage = get_option('baiduseo_tag_manage');
+
     if($Tag_manage){
+        
     	if(isset($Tag_manage['open']) && ($Tag_manage['open']==1)){
-	       
 			$tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
 	        if(is_array($tags)||is_object($tags))
 	        {
@@ -850,42 +908,42 @@ function BaiduSEO_addlink($content){
 	            {
 					
 					$val['url'] =get_tag_link($val['term_id']);
-	                if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['tag_Name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$content,$matches))
+	                if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$content,$matches))
 	                { 
 	                	if($val['tag_link']){
-		                	if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+		                	if(isset($Tag_manage['bold']) && isset($Tag_manage['color']) && $Tag_manage['color']){
 		                		if($Tag_manage['bold']==1){
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'"><b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b></a>',$content,1);
 		                		}else{
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
 		                		}
 		                		
-		                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+		                	}elseif(isset($Tag_manage['bold']) && (!isset($Tag_manage['color'])||(!$Tag_manage['color']))){
 		                		if($Tag_manage['bold']==1){
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'"><b>'.$val['name'].'</b></a>',$content,1);
 		                		}else{
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'">'.$val['name'].'</a>',$content,1);
 		                		}
-		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color']) && $Tag_manage['color']){
 		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
 		                	}else{
 		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['tag_link'].'">'.$val['name'].'</a>',$content,1);
 		                	}
 	                	}else{
-	                		if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+	                		if(isset($Tag_manage['bold']) &&isset($Tag_manage['color']) && $Tag_manage['color']){
 		                		if($Tag_manage['bold']==1){
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'"><b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b></a>',$content,1);
 		                		}else{
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
 		                		}
 		                		
-		                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+		                	}elseif(isset($Tag_manage['bold']) && (!isset($Tag_manage['color'])||(!$Tag_manage['color']))){
 		                		if($Tag_manage['bold']==1){
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'"><b>'.$val['name'].'</b></a>',$content,1);
 		                		}else{
 		                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'">'.$val['name'].'</a>',$content,1);
 		                		}
-		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+		                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color']) && $Tag_manage['color']){
 		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'" style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
 		                	}else{
 		                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a href="'.$val['url'].'">'.$val['name'].'</a>',$content,1);
@@ -905,23 +963,19 @@ function BaiduSEO_addlink($content){
 			
 	                if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$content,$matches))
 	                { 
-	                	if(isset($Tag_manage['bold']) &&isset($Tag_manage['color'])){
+	                	if(isset($Tag_manage['bold']) && isset($Tag_manage['color']) &&$Tag_manage['color']){
 	                		if($Tag_manage['bold']==1){
 	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<b style="color:'.$Tag_manage['color'].'">'.$val['name'].'</b>',$content,1);
 	                		}else{
 	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a  style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
 	                		}
 	                		
-	                	}elseif(isset($Tag_manage['bold']) && !isset($Tag_manage['color'])){
+	                	}elseif(isset($Tag_manage['bold']) && (!isset($Tag_manage['color']) || !$Tag_manage['color'])){
 	                		if($Tag_manage['bold']==1){
-	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a ><b>'.$val['name'].'</b></a>',$content,1);
-	                		}else{
-	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a >'.$val['name'].'</a>',$content,1);
+	                			$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<b>'.$val['name'].'</b>',$content,1);
 	                		}
-	                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color'])){
+	                	}elseif(!isset($Tag_manage['bold']) && isset($Tag_manage['color']) && $Tag_manage['color']){
 	                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a  style="color:'.$Tag_manage['color'].'">'.$val['name'].'</a>',$content,1);
-	                	}else{
-	                		$content=preg_replace('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($val['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i','<a >'.$val['name'].'</a>',$content,1);
 	                	}
 	                    
 	                }
@@ -996,7 +1050,7 @@ function BaiduSEO_post(){
             				break;     		    	     		 		  
             			case 5: 
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$sitemap = get_option('seo_baidu_sitemap');
             						if(isset($data['close'])){  
             							if(is_array($sitemap)){
@@ -1347,7 +1401,7 @@ function BaiduSEO_post(){
             				break;    	  	 	 	     	 		 		
             			case 9:  
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						if(isset($data['seo_url_sl']) && isset($data['seo'])){    						      								
             							$num = (int)$data['page']*((int)$data['num']-1); 
             							
@@ -1384,7 +1438,7 @@ function BaiduSEO_post(){
             				break;    	 		  	        					
                         case 10: 
                         	if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						
             						
             						if($data['plts']==1){    	 	 			     	 		 			
@@ -1415,7 +1469,7 @@ function BaiduSEO_post(){
                             break;
                         case 12:
                         	if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$zhizhu = get_option('baiduseo_zhizhu');
             						if(isset($data['close'])){
             							$baiduseo_zhizhu['auto'] = 1;
@@ -1438,7 +1492,7 @@ function BaiduSEO_post(){
             				break;
             			case 13:
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_zhizhu  " );  
             
             						echo json_encode(['msg'=>1]);exit; 
@@ -1452,7 +1506,7 @@ function BaiduSEO_post(){
             				break;
             			case 14:
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$silian = get_option('seo_baidu_silian');
             						if(isset($data['close'])){ 
             							if($silian){
@@ -1499,7 +1553,7 @@ function BaiduSEO_post(){
             				break;
             			case 16:
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$keywords = sanitize_text_field($data['keywords']);
             						$list = $wpdb->query(' select * from  '.$wpdb->prefix.'baiduseo_keywords where type="'.(int)$data['type'].'"');
             							$defaults = array(
@@ -1562,7 +1616,7 @@ function BaiduSEO_post(){
             				break;
             			case 18:
             				if($pay){
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						$id = (int)$data['id'];
             						$list = $wpdb->get_results(' select * from  '.$wpdb->prefix.'baiduseo_keywords where id='.$id,ARRAY_A);
             						$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baiduseo_keywords where id=  ".$id );
@@ -1589,7 +1643,7 @@ function BaiduSEO_post(){
             				break;
             			case 19:
             				if($pay){     	 	    
-            					if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){ 
+            					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){ 
             						if(isset($data['open'])){  
             							$tag['open']=1;   	
             						}else{
@@ -1606,7 +1660,7 @@ function BaiduSEO_post(){
             							echo json_encode(['msg'=>3]);exit; 
             						}
             						
-            						if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            						if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             						}else{
             							echo json_encode(['msg'=>3]);exit;	
             						}
@@ -1629,7 +1683,7 @@ function BaiduSEO_post(){
             				if(!$pay){
             					echo json_encode(['msg'=>3]);exit; 
             				}
-                            if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+                            if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             				}else{
             					echo json_encode(['msg'=>3]);exit;	
             				}
@@ -1676,7 +1730,7 @@ function BaiduSEO_post(){
             				}else{      						    			 		 	     	 			       				 		
             					$list['auto'] = 0;	        			      							     			   	     			  		 
             				} 
-            				if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].SALT)){
+            				if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
             				}else{
             					echo json_encode(['msg'=>3]);exit;	
             				}
@@ -1688,6 +1742,89 @@ function BaiduSEO_post(){
             				}
             				echo json_encode(['msg'=>1]);exit;
             				break;
+            			case 22:
+            			    if(!$pay){
+            					echo json_encode(['msg'=>3]);exit; 
+            				}
+                            if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            				$res = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "baidu_seo_day where type=  1" ); 
+            				echo json_encode(['msg'=>1]);exit;
+            			    break;
+            			case 23:
+            			    if(!$pay){
+            					echo json_encode(['msg'=>3]);exit; 
+            				}
+                            if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            				$article = $wpdb->get_results('select p.*,b.id from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null  order by p.ID desc limit 100',ARRAY_A);
+            				$baidu = get_option('seo_baidu_xzh');
+            				if(!isset($baidu['zz_url']) || !isset($baidu['tokens']) || !$baidu['zz_url'] || !$baidu['tokens']){
+            				    echo json_encode(['msg'=>'请填写站长信息！','status'=>0]);exit;
+            				}
+                        	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
+                        	$count  = 0;
+                            foreach($article as $key=>$val){
+                                $result = wp_remote_post($api,['body'=> get_permalink($val["ID"])]);
+                            	$result = wp_remote_retrieve_body($result);
+                                $res = json_decode($result,true);
+                                if(isset($res['error'])){
+                                    if($res['message']=='over quota'){
+                                        echo json_encode(['msg'=>'当日配额已用完！','status'=>0]);exit;
+                                    }else{
+                                        echo json_encode(['msg'=>$res['message'],'status'=>0]);exit;
+                                    }
+                                	
+                                }elseif(isset($res['success'])){
+                                    if(isset($res['not_same_site'])){
+                                        $not_same_site = implode('\n',$res['not_same_site']);
+                                        
+                                        echo json_encode(['msg'=>"推送失败，原因是存在不是本站url:{$not_same_site}",'status'=>0]);exit;
+                                        
+                                    }elseif(isset($res['not_valid'])){
+                                        $not_valid = implode('\n',$res['not_valid']);
+                                        echo json_encode(['msg'=>"推送失败，原因是不合法的url:{$not_valid}",'status'=>0]);exit;
+                                        
+                                    }else{
+                                        ++$count;
+                                    	$tzs = get_option('timezone_string'); 
+                            			//设置时区
+                            			$tzobj = timezone_open($tzs); 
+                            			$now = date_create('now',$tzobj ); 
+                            			//获取当前时间
+                            			$currnetTime= date_format($now, 'Y/m/d H:i:s');
+                                        $data_array=[
+                                            'time' => $currnetTime,
+                                            'post_id'=>intval($val["ID"]),
+                                            'link' => get_permalink($val["ID"])
+                                        ];
+                            			if($res['remain_daily']==0){
+                            			    $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
+                            				break;
+                            			}
+                            			$wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
+                                    }
+                                }
+                            }
+                            
+                            $tzs = get_option('timezone_string');
+                        	//设置时区
+                        	$tzobj = timezone_open($tzs); 
+                        	$now = date_create('now',$tzobj ); 
+                        	//获取当前时间
+                        	$currnetTime= date_format($now, 'Y/m/d H:i:s');
+                            $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
+                            if($baiduseo_pltsdayts){
+                                update_option('baiduseo_pltsdayts',['time'=>$currnetTime,'count'=>$count]);
+                            }else{
+                                add_option('baiduseo_pltsdayts',['time'=>$currnetTime,'count'=>$count]);
+                            }
+                            echo json_encode(['msg'=>"推送成功{$count}条,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+            			    break;
             			
             		}
         	    }

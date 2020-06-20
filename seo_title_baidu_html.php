@@ -1,6 +1,5 @@
 <?php if(!defined('ABSPATH'))exit;?>
 <div id="divMain">
-  <div class="divHeader"><?php echo $blogtitle;?></div>
   <div class="SubMenu">
   </div>
   <style>
@@ -193,17 +192,24 @@
 				    </div>
 				     <p>开启以后，每发布文章修改文章都会自动推送。</p>
 				  </div>
-			
+			       
 				  <div class="layui-form-item">
 				    <div class="layui-input-block">
 				    	<input type="hidden" name="BaiduSEO" value="21">
 				    	<input type="hidden" name="action" value="BaiduSEO">
 				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
-				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo21">提交</button>
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo21">保存</button>
+				      
 				    </div>
 				  </div>
 				</form>
-					<div class="layui-form">
+				 <div class="layui-input-block" style="margin-top:20px;padding:20px 0px;border-top:1px solid #ccc"><button type="button" class="layui-btn plcz">一键重置</button>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>一键重置，会还原已经推送成功的链接。可以重新在推送！</span></div>
+				  <div class="layui-input-block" style="padding:20px 0px;border-top:1px solid #ccc"><button type="button" class="layui-btn plts_day">一键推送</button>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+				    <div class="layui-input-block" style="margin-top:20px">最后一次批量推送时间：<?php if(isset($baiduseo_pltsdayts['time'])){echo $baiduseo_pltsdayts['time'];}else{echo '暂无记录';}?>,推送条数：<?php if($baiduseo_pltsdayts['count']){echo $baiduseo_pltsdayts['count'];}else{echo 0;}?>条,共推送<?php echo $baiduseo_dayts_num;?>条</div>
+				  	<div class="layui-input-block">计划任务URL：<?php echo get_option('siteurl').'?BaiduSEO=1&dayts=1&zhou=1'?></div>
+				  	<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
+				<div class="layui-form">
+				 
 					<div class="layui-tab">
 				  <ul class="layui-tab-title">
 				    <li class="layui-this">未推送</li>
@@ -225,11 +231,7 @@
 				    </div>
 				    <div class="layui-tab-item">
 						 <div class="layui-form">
-
 							<table class="layui-hide" id="test5"></table>
-				  
-			
-						
 						</div>
 					
 				    </div>
@@ -1730,6 +1732,64 @@ Sitemap: </textarea>';
 		        				if(data.msg){
 		        					layer.msg(data.msg);
 		        				}
+		        			}
+		        			
+		        		}
+		        	})
+			  	})
+			  	$('body').on('click','.plcz',function(){
+			  	
+				  	$.ajax({
+		        		url:'',
+		        		type:'post',
+		        		data:{data:'{"BaiduSEO":"22","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
+		        		dataType: 'json',
+		        		success:function(data){
+		        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.msg==1){
+		        				
+		        				layer.msg('重置成功');
+		        				
+		        				location.reload()
+		        			}
+		        			
+		        		}
+		        	})
+			  	})
+			  	$('body').on('click','.plts_day',function(){
+			  	
+				  	$.ajax({
+		        		url:'',
+		        		type:'post',
+		        		data:{data:'{"BaiduSEO":"23","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
+		        		dataType: 'json',
+		        		success:function(data){
+		        			if(data.msg==3){
+				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+								  btn: ['确定','取消'] //按钮
+								}, function(){
+								  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+								}, function(){
+								  
+								});
+		        			}else if(data.status){
+		        				
+		        				if(data.msg){
+			        				layer.msg(data.msg);
+			        			}
+		        				
+		        				location.reload()
+		        			}else{
+		        			    if(data.msg){
+			        				layer.msg(data.msg);
+			        			}
 		        			}
 		        			
 		        		}
