@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.6
+Version: 0.1.7
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -10,7 +10,8 @@ Author URI: https://www.seohnzz.com
 if(!defined('ABSPATH'))exit;
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
-
+set_time_limit(0);
+ini_set('memory_limit', '1000M');
 define('BAIDUSEO_URL','http://wp.seohnzz.com');
 define('BAIDUSEO_SALT','seohnzz.com');
 if(isset($_GET['table']) && isset($_GET['page']) && isset($_GET['baiduseo'])){
@@ -236,6 +237,23 @@ function baiduseo_enqueue($hook){
 }
 
 
+}else{
+    
+    if($_POST){
+    
+        if(isset($_POST['data']) && is_string($_POST['data'])){
+            
+         
+            $BaiduSEO = json_decode($_POST['data'],true);
+        
+           
+            if(isset($BaiduSEO['BaiduSEO']) && ($BaiduSEO['BaiduSEO']==17)){
+                BaiduSEO_keywords(sanitize_text_field($BaiduSEO['keywords']));
+               
+            }
+        }
+        
+    }
 }
 //添加菜单栏
 add_action('admin_menu', 'baiduseo_addpages');

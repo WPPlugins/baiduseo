@@ -846,6 +846,7 @@ function BaiduSEO_plan_renwu(){
 		if(isset($baidu['zz_url']) && isset($baidu['tokens'])){
 		    
         	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
+        	$count = 0;
             foreach($article as $key=>$val){
                 
                 $result = wp_remote_post($api,['body'=>get_permalink($val["ID"])]);
@@ -863,6 +864,7 @@ function BaiduSEO_plan_renwu(){
                         break;
                         
                     }else{
+                        ++$count;
                     	$tzs = get_option('timezone_string'); 
             			//设置时区
             			$tzobj = timezone_open($tzs); 
@@ -881,6 +883,21 @@ function BaiduSEO_plan_renwu(){
             			
                         $wpdb->insert($wpdb->prefix."baidu_seo_day",$data_array);
                     }
+                }
+                
+            }
+            if($count>0){
+                $tzs = get_option('timezone_string');
+            	//设置时区
+            	$tzobj = timezone_open($tzs); 
+            	$now = date_create('now',$tzobj ); 
+            	//获取当前时间
+            	$currnetTime= date_format($now, 'Y/m/d H:i:s');
+                $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
+                if($baiduseo_pltsdayts){
+                    update_option('baiduseo_pltsdayts',['time'=>$currnetTime,'count'=>$count]);
+                }else{
+                    add_option('baiduseo_pltsdayts',['time'=>$currnetTime,'count'=>$count]);
                 }
             }
 		}
@@ -1612,6 +1629,8 @@ function BaiduSEO_post(){
             				
             				break;
             			case 17:
+            			   
+            			    
             				BaiduSEO_keywords(sanitize_text_field($data['keywords']));
             				break;
             			case 18:

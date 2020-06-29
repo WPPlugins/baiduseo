@@ -416,7 +416,7 @@ Sitemap: </textarea>';
 				      		}        	     
 				      	?>	        		 	  
 				      		
-				      	<span style="color:red;vertical-align:middle">提示：开启后所有标签拥有标签页超链</span>
+				      	<span style="color:red;vertical-align:middle">提示：请开启该功能以后，在进行关键词添加。否则无法关联URL！</span>
 				    </div>
 				    
 				  </div>
@@ -475,8 +475,9 @@ Sitemap: </textarea>';
 					    
 					</div>
 					<p style="color:red">使用方法：<br/>
-		1、填写关键词，不输入URL提交后，自动生成tag分类页，关键词超链到tag分类页。
-		<br/>2、填写关键词，填写URL，关键词超链到指定URL。</p>
+		1、请确保“内链”选项已打开状态，否则无法关联URL。<br/>
+2、填写关键词，不输入URL提交后，自动生成tag分类页，关键词超链到tag分类页。<br/>
+3、填写关键词，填写URL，关键词超链到指定URL。</p>
 					</div>
 		    </div>
 		    <div class="layui-tab-item main_list" >
