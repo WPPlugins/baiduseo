@@ -6,6 +6,9 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
     $baidu = get_option('seo_baidu_xzh');
     $api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}";
     $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
+    if(is_wp_error($result)){
+        echo json_encode(['msg'=>"推送失败，原因是服务器网络波动，请稍后重试",'status'=>0]);exit;
+    }
     $result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
     if($datatype){
@@ -73,7 +76,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
 //死链查询
 function baiduseo_siliansc($page,$num,$silian_num=0){
 	global $wpdb;    	   	  	    	 	 		  
-    $silian = get_option('seo_baidu_silian');  	 	 		 	    		 	 	  
+    $silian = get_option('seo_baidu_silian');
     $tzs = get_option('timezone_string'); 
 	//设置时区
 	$tzobj = timezone_open($tzs); 
@@ -86,8 +89,9 @@ function baiduseo_siliansc($page,$num,$silian_num=0){
         'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
         'sslverify' => FALSE,
     );
+   
     if(isset($silian['site_auto']) && ($silian['site_auto']==1)){     	   	       	  	 	 
-          	   			      	     
+       	   			      	     
         $data = [      	 	 		    		 	 			
             'site_auto'=>$silian['site_auto'],     	 		 		    		 		 		
             'silian_url'=>get_option('siteurl'). '/silian.xml',      	 		      							 
@@ -113,8 +117,11 @@ function baiduseo_siliansc($page,$num,$silian_num=0){
 	    if($article){
 	    	foreach($article as $key=>$val){
 	        	$result = wp_remote_get(get_permalink($val["ID"]),$defaults);
-	        	$code =  $result['response']['code'];
-	        	
+	        	if(!is_wp_error($reult)){
+	        	    $code =  $result['response']['code'];
+	        	}else{
+	        	    $code = "404";
+	        	}
 	            if($code=="404"){
 	            	$silian_num = 1;
 		            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
@@ -650,6 +657,9 @@ function baiduseo_pltsxzhzz_1($type,$wsl=0,$num,$page,$shyu=0){
     	if($article){
 		    $api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}";
 		    $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
+		    if(is_wp_error($result)){
+		        echo json_encode(['msg'=>"推送失败，服务器网络波动，请稍后重试",'status'=>0]);exit;
+		    }
 		    $result = wp_remote_retrieve_body($result);
 		    $res = json_decode($result,true);
 	        if(isset($res['error'])){
@@ -710,6 +720,11 @@ function baiduseo_bddayts($urls,$post_id,$tishi=1){
     $baidu = get_option('seo_baidu_xzh');
 	$api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}&type=daily";
 	$result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
+	if(is_wp_error($result)){
+	    if($tishi==1){
+            echo json_encode(['msg'=>"推送失败，服务器网络波动，请稍后重试",'status'=>0]);exit;
+	    }
+    }
 	$result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
     if(isset($res['error'])){
@@ -833,6 +848,11 @@ function baiduseo_zhizhu($type){
 //计划任务
 function BaiduSEO_plan_renwu(){
 	if(isset($_GET['zz']) && $_GET['zz']){
+	    global $wp_rewrite;
+	    if(!$wp_rewrite){
+	       include_once ('wp-includes/class-wp-rewrite.php');
+	       $wp_rewrite = new wp_rewrite();
+	    }
 		baiduseo_pltsxzhzz(1);
 	}elseif(isset($_GET['dayts']) && $_GET['dayts']){
 	    global $wpdb;
@@ -1522,18 +1542,21 @@ function BaiduSEO_post(){
             			
             				break;
             			case 14:
+            			   
             				if($pay){
             					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            						 
             						$silian = get_option('seo_baidu_silian');
+            						
             						if(isset($data['close'])){ 
-            							if($silian){
+            						    
+            							if(!is_array($silian)){
             								update_option('seo_baidu_silian',['site_auto'=>1]);
-            								
             							}else{
             								add_option('seo_baidu_silian',['site_auto'=>1]);	
             							}
             						}else{    		  				    		  	   
-            							if($silian){
+            							if(!is_array($silian)){
             								update_option('seo_baidu_silian',['site_auto'=>0]);
             							}else{
             								add_option('seo_baidu_silian',['site_auto'=>0]);
@@ -1562,6 +1585,9 @@ function BaiduSEO_post(){
             			    $search_url =str_replace('www.','', get_option('siteurl'));
             			    
             			    $http = wp_remote_get($search_url,$defaults);
+            			    if(is_wp_error($http)){
+            			        echo json_encode(['msg'=>0]);exit;
+            			    }
             			    if(isset($http['headers']['link']) && $http['headers']['link']){
             			    	 echo json_encode(['msg'=>'恭喜您，您的301状态正常，无需设置！','status'=>1]);exit; 
             			    }else{
@@ -1789,6 +1815,9 @@ function BaiduSEO_post(){
                         	$count  = 0;
                             foreach($article as $key=>$val){
                                 $result = wp_remote_post($api,['body'=> get_permalink($val["ID"])]);
+                                if(is_wp_error($result)){
+                                    echo json_encode(['msg'=>'服务器网络波动，请稍后重试！','status'=>0]);exit;
+                                }
                             	$result = wp_remote_retrieve_body($result);
                                 $res = json_decode($result,true);
                                 if(isset($res['error'])){
