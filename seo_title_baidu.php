@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.8
+Version: 0.1.9
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -10,17 +10,30 @@ Author URI: https://www.seohnzz.com
 if(!defined('ABSPATH'))exit;
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
+
+
+if(function_exists('set_time_limit')){
 set_time_limit(0);
-ini_set('memory_limit', '1000M');
+}
+ini_set('memory_limit', '2048M');
 define('BAIDUSEO_URL','http://wp.seohnzz.com');
 define('BAIDUSEO_SALT','seohnzz.com');
-if(isset($_GET['table']) && isset($_GET['page']) && isset($_GET['baiduseo'])){
-$page = (int)$_GET['page'];      	 		       	 	    
-$limit = (int)$_GET['limit'];    	   		 	     	    		
-if(isset($_GET['sl'])){    
+if(isset($_GET['table']) && isset($_GET['pages']) && isset($_GET['baiduseo'])){
+global $wp_rewrite;
+if(!$wp_rewrite){
+   include_once ('../wp-includes/class-wp-rewrite.php');
+   $wp_rewrite = new wp_rewrite();
+}
+$page = (int)$_GET['pages'];   	 		       	 	    
+$limit = (int)$_GET['limit']; 
+
+if(isset($_GET['sl']) || isset($_GET['ts'])){    
 	$start = ((int)$page-1)*(int)$limit;
-	if($_GET['sl']==1){    			 				      		  		
-		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post"',ARRAY_A);
+    $count2 = wp_count_posts()->publish;
+    $count1 = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
+    $count3 = $wpdb->get_results('select post_id from '.$wpdb->prefix . 'baidu_seo_day where type=1 group by post_id order by post_id desc ',ARRAY_A);
+	if($_GET['sl']==1){   
+		$count = $count2-count($count1);
     	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=1 and post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
 		$art = [];      					      	  	 	 
 		foreach($article as $key=>$val){    		 	   	    	 		  		
@@ -29,9 +42,9 @@ if(isset($_GET['sl'])){
 			$art[$key]['link']=get_permalink($val['ID']);    	 			 		     					 	
 			$art[$key]['time']=$val['post_date'];      	 			         	  	
 		}    	    		      	      
-		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		  	  	      	  	  
+		echo json_encode(['code'=>0,'msg'=>'','count'=>$count,'data'=>$art]);exit;    		  	  	      	  	  
 	}elseif($_GET['sl']==2){    	 	  	 	      	    	
-		$count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post"',ARRAY_A);
+		$count = count($count1);
     	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where seo_baidu_sl=0 and post_status="publish" and post_type="post" order by ID desc limit '.$start.','.$limit,ARRAY_A);		  		       				 	 
 		$art = [];      					      	  	 	 
 		foreach($article as $key=>$val){  
@@ -41,36 +54,45 @@ if(isset($_GET['sl'])){
 			$art[$key]['time']=$val['post_date'];      
 		}  
 		
-		echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit; 		    		      	  		 
+		echo json_encode(['code'=>0,'msg'=>'','count'=>$count,'data'=>$art]);exit; 		    		      	  		 
     		 		        	  	  	
-	}    	  	 	 	    	 	 	 		
-}elseif(isset($_GET['ts'])){ 
-	$start = ($page-1)*$limit;
-	if($_GET['ts']==1){
-		$count = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p inner join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post"',ARRAY_A);
-		$article = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p inner join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" order by p.ID desc limit '.$start.','.$limit,ARRAY_A);
-	}else{
-		$count = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null',ARRAY_A);
+	}elseif($_GET['ts']==1){    	  	 	 	    	 	 	 		
 	
-		$article = $wpdb->get_results('select p.* from '.$wpdb->prefix . 'posts as p left join '.$wpdb->prefix . 'baidu_seo_day as b  on p.ID = b.post_id where  p.post_status="publish" and p.post_type="post" and b.id is null order by p.ID desc limit '.$start.','.$limit,ARRAY_A);	
-	}
-	$art = [];       	 		         	 		
-	foreach($article as $key=>$val){ 
-		
-		$baidu_seo_day = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1 and  post_id='.$val['ID'],ARRAY_A);
-		$art[$key]['id']=$val['ID'];         	        		  	 
-		$art[$key]['title'] = $val['post_title'];
-		
-		$art[$key]['time']=$val['post_date_gmt'];       			        	   		
-		$art[$key]['link']=get_permalink($val['ID']);
-		if($baidu_seo_day){
-			$art[$key]['status']=	'已推送'; 
-		}else{
-			$art[$key]['status'] = '<button class="layui-btn seo_day_ts layui-btn-sm" title="'.$val['ID'].'">推送</td>';  
+		$count = count($count3);
+		$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1 group by post_id order by post_id desc limit '.$start.','.$limit,ARRAY_A);
+		$art = [];
+		foreach($article as $key=>$val){
+		    $art[$key]['id']=$val['post_id'];
+		    $art[$key]['title'] = get_post($val['post_id'])->post_title;
+		    $art[$key]['time'] = get_post($val['post_id'])->post_date;
+		    $art[$key]['link'] = get_permalink($val['post_id']);
+		    $art[$key]['status']=	'已推送';
 		}
-		    	     	      			 		
-	}    			 		 	      	 	 		
-	echo json_encode(['code'=>0,'msg'=>'','count'=>count($count),'data'=>$art]);exit;    		 		 		        	 	 
+		echo json_encode(['code'=>0,'msg'=>'','count'=>$count,'data'=>$art]);exit;  
+	}elseif($_GET['ts']==0){
+	    $count = $count2-count($count3);
+	    $arr = array_column($count3, 'post_id');
+	    $str = implode(',',$arr);
+	    if(count($count3)!=0){
+	    	$article = $wpdb->get_results('select ID,post_title,post_date from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" and ID not in ('.$str.') order by ID desc limit '.$start.','.$limit,ARRAY_A);	
+		}else{
+			$article = $wpdb->get_results('select ID,post_title,post_date from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post"  order by ID desc limit '.$start.','.$limit,ARRAY_A);
+		}
+
+	    $art = [];
+	    foreach($article as $key=>$val){ 
+
+    		    $art[$key]['id']=$val['ID'];
+    		    $art[$key]['title'] = $val['post_title'];
+        		$art[$key]['time']=$val['post_date'];       			        	   		
+        		$art[$key]['link']=get_permalink($val['ID']);
+    			$art[$key]['status'] = '<button class="layui-btn seo_day_ts layui-btn-sm" title="'.$val['ID'].'">推送</td>';  
+    		
+    		    	     	      			 		
+    	} 
+    	echo json_encode(['code'=>0,'msg'=>'','count'=>$count,'data'=>$art]);exit;  
+	}
+	  		 		 		        	 	 
 }elseif(isset($_GET['zhizhu'])){
 	$sta = sanitize_text_field($_GET['start']);
 	$end = sanitize_text_field($_GET['end']);
@@ -235,18 +257,10 @@ function baiduseo_enqueue($hook){
     wp_enqueue_style( 'layui',  plugin_dir_url( __FILE__ ). 'layui/css/layui.css',false,'','all');
     wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'layui/layui.js', '', '', false);
 }
-
-
 }else{
-    
     if($_POST){
-    
         if(isset($_POST['data']) && is_string($_POST['data'])){
-            
-         
             $BaiduSEO = json_decode($_POST['data'],true);
-        
-           
             if(isset($BaiduSEO['BaiduSEO']) && ($BaiduSEO['BaiduSEO']==17)){
                 BaiduSEO_keywords(sanitize_text_field($BaiduSEO['keywords']));
                
@@ -341,6 +355,7 @@ function baiduseo_addpages() {
 		}
         $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
         $baiduseo_dayts_num = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A));
+        $silian = get_option('seo_baidu_silian');
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }
@@ -370,7 +385,6 @@ add_action( 'wp', 'baiduseo_tagchange' );
 function baiduseo_tagchange(){
 	if(is_single()){
 		function baiduseo_contents($content){
-		
 			// var_dump(BaiduSEO_addlink($content));
 			return  BaiduSEO_addlink($content);
 		}

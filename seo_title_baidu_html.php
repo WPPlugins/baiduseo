@@ -24,7 +24,7 @@
 		    <li>301重向&404页面</li>
 		    <li>百度收录查询</li>
 		    <li>网站蜘蛛</li>
-		    <li>死链查询</li>
+		    <li>网站死链</li>
 		    <li>关键词排名</li>
 		  </ul>
 		  <div class="layui-tab-content">
@@ -282,7 +282,7 @@
 				  			if(isset($sitemap['sitemap_url']) && is_array($sitemap['sitemap_url'])){
 				  				echo '<div class="layui-input-block">sitemap的XML地址:';
 				  				foreach($sitemap['sitemap_url'] as $key=>$val){
-				  					echo '<div style="margin-left:50px"><a href="'. $val.'">'.$val.'</a></div>';
+				  					echo '<div style="margin-left:50px"><a href="'. $val.'" target="_blank">'.$val.'</a></div>';
 				  				}
 				  				echo '</div>';
 				  			}    	   	 	       	 		 	
@@ -291,7 +291,7 @@
 				  			if(isset($sitemap['sitemap_htmlurl']) && is_array($sitemap['sitemap_htmlurl'])){   
 				  				echo '<div class="layui-input-block">sitemap的HTML地址:';
 				  				foreach($sitemap['sitemap_htmlurl'] as $key=>$val){
-				  					echo '<div style="margin-left:50px"><a href="'. $val.'">'.$val.'</a></div>';
+				  					echo '<div style="margin-left:50px"><a href="'. $val.'" target="_blank">'.$val.'</a></div>';
 				  				}
 				  				echo '</div>';
 				  			}       	   	      	  			
@@ -457,7 +457,7 @@ Sitemap: </textarea>';
 				  	<input type="hidden" name="action" value="BaiduSEO">
 				  	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				    <div class="layui-input-block">
-				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo1">保存</button>
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo19">保存</button>
 				      <a class="layui-btn layui-btn-normal" href="/wp-admin/edit-tags.php?taxonomy=post_tag" style="color:#fff">标签列表</a>
 				    </div>
 				</div>
@@ -478,6 +478,33 @@ Sitemap: </textarea>';
 		1、请确保“内链”选项已打开状态，否则无法关联URL。<br/>
 2、填写关键词，不输入URL提交后，自动生成tag分类页，关键词超链到tag分类页。<br/>
 3、填写关键词，填写URL，关键词超链到指定URL。</p>
+					</div>
+					<div style="border-top:1px solid #ccc;border-bottom:1px solid #ccc;min-height:200px;margin-top:20px">
+					    <form class="layui-form" action="">
+            				 <div class="layui-form-item" pane="">
+            				    <label class="layui-form-label">每秒添加文章数</label>
+            				    <div class="layui-input-block">
+            				      <input type="radio" name="tag_num" value="20" title="20条" checked="">
+            				      <input type="radio" name="tag_num" value="50" title="50条">
+            				      <input type="radio" name="tag_num" value="100" title="100条" >
+            				    </div>
+            				  </div>
+            				   <div class="layui-form-item">
+                				    <label class="layui-form-label">每篇文章限制标签数</label>
+                				    <div class="layui-input-inline">
+                				      <input type="text" name="article_tag_num"  lay-verify="required" autocomplete="off" placeholder="请输入" class="layui-input" >
+                				    </div>
+                				      <label class="layui-form-label" style="width:10px;padding:9px 0px" >个</label>
+                				  </div>
+            			 </form>
+            			 <div class="layui-progress layui-progress-big tag_solid" lay-showpercent="true" style="display:none">
+				  
+    						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo">
+    						  <div class="layui-progress-bar layui-bg-red" lay-percent="1%"></div>
+    						</div>
+    					</div>
+            			 <button type="button" class="layui-btn layui-btn-normal pltj_tag" style="margin-top:30px">一键添加标签</button>
+            			 <p style="color:red">提示：该功能会批量修改文章所有关联的标签，请谨慎使用</p>
 					</div>
 		    </div>
 		    <div class="layui-tab-item main_list" >
@@ -703,34 +730,11 @@ Sitemap: </textarea>';
 		    </div>
 		    <div class="layui-tab-item main_list">
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>死链查询</legend>
+				  <legend>网站死链</legend>
 				</fieldset>
 				 
-				<form class="layui-form" action="">
-					
-				 <div class="layui-form-item" pane="">
-				    <label class="layui-form-label">每秒查询条数</label>
-				    <div class="layui-input-block">
-				      <input type="radio" name="silian" value="5" title="5条" checked="">
-				      <input type="radio" name="silian" value="10" title="10条">
-				      <input type="radio" name="silian" value="30" title="30条" >
-				    </div>
-				  </div>
-				  <div class="layui-form-item">
-				    <label class="layui-form-label">是否开启</label>
-				    <div class="layui-input-block">
-				    	<?php if(isset($silian['site_auto']) && ($silian['site_auto']==1)){
-				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';       	 			    			  			
-				    	}else{    		 	        	   			 
-				    		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';     	  	 		    	  	  		
-				    	}     			  	     	 	  		 
-				    	?>
-				      	
-				    	
-				      
-				    </div>
-				    <span>注：死链查询得到的地址需要提交给百度站长，如果没有得到死链证明网站质量非常不错，无需提交死链地址给百度站长。</span>
-				  </div>
+				<form class="layui-form" action="" >
+
 				  <div class="layui-progress layui-progress-big silian_solid" lay-showpercent="true" style="display:none">
 				  
 						 <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="demo1">
@@ -740,12 +744,13 @@ Sitemap: </textarea>';
 				  <div class="layui-form-item">
 				  		<?php 
 				  			if(isset($silian['silian_url'])){    	  	 		      		 				
-				   		 		echo '<div class="layui-input-block">死链的XML地址:<a href="'. $silian['silian_url'].'">'.$silian['silian_url'].'</a></div>';     	     	    	       
+				   		 		echo '<div class="layui-input-block">死链的XML地址:<a href="'. $silian['silian_url'].'" target="_blank">'.$silian['silian_url'].'</a></div>';     	     	    	       
 				  			}    	   	 	       	 		 	
 				   		?>
 				   		<?php 
-				  			if(isset($silian['silian_htmlurl'])){    	 						     	      
-				   		 		echo '<div class="layui-input-block">死链的HTML地址:<a href="'. $silian['silian_htmlurl'].'">'.$silian['silian_htmlurl'].'</a></div>';     		           	  	  
+				  			if(isset($silian['silian_htmlurl'])){   
+				  			    
+				   		 		echo '<div class="layui-input-block">死链的txt地址:<a href="'. $silian['silian_htmlurl'].'" target="_blank">'.$silian['silian_htmlurl'].'</a></div>';     		           	  	  
 				  			}       	   	      	  			
 				   		?>
 				   		<?php 
@@ -759,10 +764,15 @@ Sitemap: </textarea>';
 				    	<input type="hidden" name="BaiduSEO" value="14">
 				    	<input type="hidden" name="action" value="BaiduSEO">
 				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
-				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo14">保存</button>
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo14">生成</button>
+				       <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo14">一键更新</button>
 				    </div>
 				  </div>
 				</form>
+				<div class="layui-input-block">计划任务:<?php echo get_option('siteurl').'?BaiduSEO=1&silian=1&zhou=1'?></div>
+				<div class="layui-input-block">注：死链是根据“网站蜘蛛”读取到的404页面所生成的死链，避免了每日查看网站日志去手动添加死链的烦恼，将生成的死链提交给百度站长。</div>
+				<div class="layui-input-block">（死链可以自动生成或手动生成）</div>
+				<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" >详细点击阅读</a></div>
 		    </div>
 		     <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
@@ -953,6 +963,10 @@ Sitemap: </textarea>';
 					      ,last: false //不显示尾页  
 					      ,limit:35
 					    }
+					     ,request:{
+        			        pageName:'pages',
+        			    },
+					    
 					  });
 							}
 								
@@ -1047,6 +1061,9 @@ Sitemap: </textarea>';
 			      ,limit:35
 			      
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			  });
 			  table.render({
 			    elem: '#test5'
@@ -1067,6 +1084,9 @@ Sitemap: </textarea>';
 			      ,limit:35
 			      
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			  });
 			 
 			   table.render({
@@ -1092,6 +1112,9 @@ Sitemap: </textarea>';
 			      ,limit:200
 			      
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			  });
 			 
 			  table.render({
@@ -1111,8 +1134,10 @@ Sitemap: </textarea>';
 			      ,first: false //不显示首页
 			      ,last: false //不显示尾页  
 			      ,limit:35
-			      
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			    
 			  });
 				  table.render({
@@ -1133,6 +1158,9 @@ Sitemap: </textarea>';
 				      ,limit:35
 				      
 				    }
+				    ,request:{
+    			        pageName:'pages',
+    			    },
 				     
 			  });
 			  table.render({
@@ -1154,6 +1182,9 @@ Sitemap: </textarea>';
 			      ,last: false //不显示尾页  
 			      ,limit:35
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			  });
 			  
 
@@ -1183,6 +1214,9 @@ Sitemap: </textarea>';
 			      ,last: false //不显示尾页  
 			      ,limit:35
 			    }
+			    ,request:{
+			        pageName:'pages',
+			    },
 			  });
 			  })
 			  $('.clear_log').click(function(){
@@ -1565,80 +1599,57 @@ Sitemap: </textarea>';
 				  	})
 			})
 			  
-			    form.on('submit(demo14)', function(data){
-			    	
-			    	var silian = data.field.silian
-			    	$('.silian_solid').css('display','block');
-			  		if(data.field.close==undefined){
-			  			
-			  			silian_cat(0,1,silian);
-			  		}else{
-			  			silian_cat(1,1,silian);
-			  		}
-				    return false;
-			  });
-			   
-			  function silian_cat(data_list,num,silian,silian_num=0){
-			  	if(data_list){
-			  	
-			  			var data_local = '{"BaiduSEO":"14","close":1,"page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}' ;
-			  	
-			  	}else{
-			  		var data_local = '{"BaiduSEO":"14","page":"'+num+'","silian":"'+silian+'","silian_num":"'+silian_num+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}';
-			  	}
-        		$.ajax({
+			  form.on('submit(demo14)', function(data){
+			 
+			    $.ajax({
 	        		url:'',
 	        		type:'post',
-	        		data:{data:data_local},
+	        		data:{data:JSON.stringify(data.field)},
 	        		dataType: 'json',
 	        		success:function(data){
-
-	        			var clock2='';
-	        			if(data.msg==4){
-	        				var no=++data.page;
-	        			
-							element.progress('demo1', data.percent);
-	        				var clock2 = setInterval(silian_cat(1,no,data.silian,data.silian_num), 10); 
-	        			}else if(data.msg==2){
-	        				
-	        				layer.alert('恭喜您！网站未发现死链,无需开启',function(){
-								location.reload()
-							});
-						}else if(data.msg==3){
+                        if(data.msg==3){
 			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
 							  btn: ['确定','取消'] //按钮
 							}, function(){
 							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
 							}, function(){
-							  
+						  
 							});
-	        			}else if(data.msg==1){
-	        				if(typeof(clock2) == undefined ){
-								
-	        				}else{
-	        					clearInterval(clock2);
-	        				}
-							layer.alert('操作成功');
-							// location.reload();
-	        			}
-	        			
+			  			}else if(data.msg==1){
+			  				layer.msg('操作成功');
+			  			    location.reload()
+			  			}else{
+			  				layer.msg('操作失败，未开启网站蜘蛛，或未查询到死链');
+			  			}
 	        		}
 	        	})
-			  }
-			  $('.plts_xzh').click(function(){
-				var page = $('input[name="xzh_num"]:checked').val();
-				$('.xzh_solid').css('display','block');
-				xzh_plts(1,element,page);
-			  	
+			    return false;
+			  });
+			  $('.pltj_tag').click(function(){
+			    layer.confirm('免责声明：该功能一单使用就会批量改变tag标签库，将无法还原。如果您对该功能很了解，可点击“确定”继续操作。如果对该功能不熟悉，请点击“取消”后再群内或联系作者咨询。（建议自行测试后在做决定）', {
+                  btn: ['确定','取消'] //按钮
+                }, function(){
+                  layer.closeAll('dialog');
+                  var page = $('input[name="tag_num"]:checked').val();
+			      var tag_num = $('input[name="article_tag_num"]').val();
+			      if(!tag_num){
+			          layer.msg('请输入要添加标签数');return false;
+			      }
+		      	  $('.tag_solid').css('display','block');
+			      pltj_tag(1,element,page,tag_num);
+                }, function(){
+                    
+                });
+			      
 			  })
-			  	function xzh_plts(num,element,page,shyu=0,wsl=0){
+			  	function pltj_tag(num,element,page,tag_num){
 		        	$.ajax({
 		        		url:'',
 		        		type:'post',
-		        		data:{data:'{"plts":"1","type":"xzh","BaiduSEO":"10","num":"'+num+'","page":"'+page+'","shyu":"'+shyu+'","wsl":"'+wsl+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
+		        		data:{data:'{"BaiduSEO":"24","num":"'+num+'","page":"'+page+'","tag_num":"'+tag_num+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
 		        		dataType: 'json',
 		        		success:function(data){
-		        			var clo='';
+		        			var cl_tag='';
 		        			if(data.msg==3){
 				  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
 								  btn: ['确定','取消'] //按钮
@@ -1651,7 +1662,7 @@ Sitemap: </textarea>';
 		        					var no=++data.num;
 	        			
 						 			element.progress('demo', data.percent);
-	        						var clo = setInterval(xzh_plts(no,element,page,data.shyu,wsl), 10); 
+	        						var cl_tag = setInterval(pltj_tag(no,element,page,data.tag_num), 10); 
 		        				
 		        			}else{
 		        				if(data.msg){
@@ -1666,6 +1677,7 @@ Sitemap: </textarea>';
 		        	})
      
         		} 
+			  
         	$('.plts_zz').click(function(){
 				var page = $('input[name="zz_num"]:checked').val();
 				$('.zz_solid').css('display','block');

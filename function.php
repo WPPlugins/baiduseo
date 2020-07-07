@@ -74,7 +74,7 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
    
 }
 //死链查询
-function baiduseo_siliansc($page,$num,$silian_num=0){
+function baiduseo_siliansc($type=0){
 	global $wpdb;    	   	  	    	 	 		  
     $silian = get_option('seo_baidu_silian');
     $tzs = get_option('timezone_string'); 
@@ -89,85 +89,38 @@ function baiduseo_siliansc($page,$num,$silian_num=0){
         'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36',
         'sslverify' => FALSE,
     );
-   
-    if(isset($silian['site_auto']) && ($silian['site_auto']==1)){     	   	       	  	 	 
-       	   			      	     
-        $data = [      	 	 		    		 	 			
-            'site_auto'=>$silian['site_auto'],     	 		 		    		 		 		
-            'silian_url'=>get_option('siteurl'). '/silian.xml',      	 		      							 
-            'silian_htmlurl'=>get_option('siteurl').'/silian.html',     	 			 	     		 	   
-            'time'=>$currnetTime    	 	 		     	 	   	 
-        ];
-       
-        $count = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" ',ARRAY_A);
-        $percent = round(100*$page*$num/count($count),2).'%';
-        $start = ($page-1)*$num;
-        $article=$wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" limit '.$start.' , '.$num,ARRAY_A); 
-    	if($page==1){
-    		$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
-	        $xml .= "<urlset>\n";
-	        $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
-	        file_put_contents('../silian.xml',$xml);
-	        file_put_contents('../silian.html',$html);
-    	}
-       
-	    $xml1= '';
-	    $html1 ='';
-	   
-	    if($article){
-	    	foreach($article as $key=>$val){
-	        	$result = wp_remote_get(get_permalink($val["ID"]),$defaults);
-	        	if(!is_wp_error($reult)){
-	        	    $code =  $result['response']['code'];
-	        	}else{
-	        	    $code = "404";
-	        	}
-	            if($code=="404"){
-	            	$silian_num = 1;
-		            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
-		              
-		                $xml1 .= "<url>\n";
-		                $xml1 .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-		                $xml1 .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
-		                $xml1 .= "<changefreq>monthly</changefreq>\n";
-		                $xml1 .= "<priority>0.9</priority>\n";
-		                $xml1 .= "</url>\n";
-		            }else{
-		               
-		                $xml1 .= "<url>\n";
-		                $xml1 .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-		                $xml1 .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
-		                $xml1 .= "<changefreq>monthly</changefreq>\n";
-		                $xml1 .= "<priority>0.5</priority>\n";
-		                $xml1 .= "</url>\n";
-		              
-		            } 
-		            $html1 .="<li><a href='".get_permalink($val["ID"])."'>{$val['post_title']}</a></li>\n";
-	            }
-	           
-	        }
-	        if($xml1){
-	        	 file_put_contents('../silian.xml',$xml1,FILE_APPEND);
-	        }
-	        if($html1){
-	        	file_put_contents('../silian.html',$html1,FILE_APPEND);
-	        }
-	        echo json_encode(['msg'=>4,'silian_num'=>$silian_num,'silian'=>$num,'page'=>$page,'percent'=>$percent]);exit;
-	    }else{
-	    
-	    	if($silian_num==1){
-	    		 $xml2 ='</urlset>';
-        		 $html2 ="</ol>\n</body>\n</html>";
-        		 file_put_contents('../silian.xml',$xml2,FILE_APPEND);
-        		 file_put_contents('../silian.html',$html2,FILE_APPEND);
-        		 update_option('seo_baidu_silian',$data);
-        		 echo json_encode(['msg'=>1]);exit;
-	    	}else{
-	    		$data = [];
-	        	update_option('seo_baidu_silian',$data);
-		        echo json_encode(['msg'=>2]);exit;
-	    	}
-	    }
+    $data = [      	 	 		    		 	 			
+        'silian_url'=>get_option('siteurl'). '/silian.xml',      	 		      							 
+        'silian_htmlurl'=>get_option('siteurl').'/silian.txt',     	 			 	     		 	   
+        'time'=>$currnetTime    	 	 		     	 	   	 
+    ];
+    if($silian){
+        update_option('seo_baidu_silian',$data);
+    }else{
+        add_option('seo_baidu_silian',$data);
+    }
+    $zhizhu = $wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where  type="404" group by address ',ARRAY_A);
+
+	$xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+    $xml .= "<urlset>\n";
+    $txt = '';
+    if($zhizhu){
+    	foreach($zhizhu as $key=>$val){
+            $xml .= "<url>\n";
+            $xml .= "<loc>".htmlspecialchars($val['address'])."</loc>\n";
+            $xml .= "</url>\n";
+            $txt .=$val['address']."\n";
+        }
+    }else{
+    	echo json_encode(['msg'=>0]);exit;
+    }
+    $xml .= "</urlset>\n";
+    if($type==0){
+        file_put_contents('../silian.xml',$xml);
+        file_put_contents('../silian.txt',$txt);
+    }elseif($type==1){
+        file_put_contents('./silian.xml',$xml);
+        file_put_contents('./silian.txt',$txt);
     }
     echo json_encode(['msg'=>1]);exit;
 }
@@ -208,7 +161,6 @@ function  baiduseo_articlepublish($post_ID){
     $baiduseo_tag_manage = get_option('baiduseo_tag_manage');
     
     if($baiduseo_tag_manage){
-        $baiduseo_tag_manage = $baiduseo_tag_manage;
         if(isset($baiduseo_tag_manage['auto']) && $baiduseo_tag_manage['auto']){
             $tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
             
@@ -251,7 +203,7 @@ function baiduseo_sitemapsc_1(){
             'time'=>$currnetTime,  	   			    	 				  
         ];    
     	
-        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date_gmt desc',ARRAY_A);
+        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc',ARRAY_A);
         for($i=1;$i<=ceil(count($article)/5000);$i++){
         	if($i>1){
 				$j = $i-1;
@@ -276,12 +228,11 @@ function baiduseo_sitemapsc_1(){
                 $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
 	         }
 	         foreach($article2 as $key=>$val){
-	            
-	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
+	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date'])){
 	              
 	                $xml .= "<url>\n";
 	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
 	                $xml .= "<changefreq>monthly</changefreq>\n";
 	                $xml .= "<priority>0.7</priority>\n";
 	                $xml .= "</url>\n";
@@ -289,23 +240,23 @@ function baiduseo_sitemapsc_1(){
 	               
 	                $xml .= "<url>\n";
 	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
 	                $xml .= "<changefreq>monthly</changefreq>\n";
 	                $xml .= "<priority>0.5</priority>\n";
 	                $xml .= "</url>\n";
 	              
 	            } 
-	            $html .="<li>".$val['post_date_gmt']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
+	            $html .="<li>".$val['post_date']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
 	           
 	        }
 	        $xml .='</urlset>';
 	        $html .="</ol>\n</body>\n</html>";
 	        if($i>1){
 	        	$j= $i-1;
-	        	 file_put_contents('../sitemap'.$j.'.xml',$xml);
+	        	file_put_contents('../sitemap'.$j.'.xml',$xml);
 	        	file_put_contents('../sitemap'.$j.'.html',$html);
 	        }else{
-	        	 file_put_contents('../sitemap.xml',$xml);
+	        	file_put_contents('../sitemap.xml',$xml);
 	        
 	        	file_put_contents('../sitemap.html',$html);
 	        }
@@ -342,7 +293,7 @@ function  baiduseo_sitemapsc($page=1){
 	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap.html';
         }
         $start = 5000*($page-1);
-        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date_gmt desc limit '.$start.', 5000',ARRAY_A);
+        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 5000',ARRAY_A);
         
         if($article){
         
@@ -359,11 +310,11 @@ function  baiduseo_sitemapsc($page=1){
 	                $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
 	           }
 	        foreach($article as $key=>$val){
-	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date_gmt'])){
+	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date'])){
 	              
 	                $xml .= "<url>\n";
 	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
 	                $xml .= "<changefreq>monthly</changefreq>\n";
 	                $xml .= "<priority>0.7</priority>\n";
 	                $xml .= "</url>\n";
@@ -371,13 +322,13 @@ function  baiduseo_sitemapsc($page=1){
 	               
 	                $xml .= "<url>\n";
 	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date_gmt']}</lastmod>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
 	                $xml .= "<changefreq>monthly</changefreq>\n";
 	                $xml .= "<priority>0.5</priority>\n";
 	                $xml .= "</url>\n";
 	              
 	            } 
-	            $html .="<li>".$val['post_date_gmt']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
+	            $html .="<li>".$val['post_date']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
 	           
 	        }
 	        $xml .='</urlset>';
@@ -921,6 +872,8 @@ function BaiduSEO_plan_renwu(){
                 }
             }
 		}
+	}elseif(isset($_GET['silian']) && $_GET['silian']){
+	    baiduseo_siliansc(1);
 	}
 }
 //关键词排名
@@ -1545,25 +1498,8 @@ function BaiduSEO_post(){
             			   
             				if($pay){
             					if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
-            						 
-            						$silian = get_option('seo_baidu_silian');
-            						
-            						if(isset($data['close'])){ 
-            						    
-            							if(!is_array($silian)){
-            								update_option('seo_baidu_silian',['site_auto'=>1]);
-            							}else{
-            								add_option('seo_baidu_silian',['site_auto'=>1]);	
-            							}
-            						}else{    		  				    		  	   
-            							if(!is_array($silian)){
-            								update_option('seo_baidu_silian',['site_auto'=>0]);
-            							}else{
-            								add_option('seo_baidu_silian',['site_auto'=>0]);
-            							
-            							}       		 	     	 			 	 
-            						}
-            						baiduseo_siliansc((int)$data['page'],sanitize_text_field($data['silian']),(int)$data['silian_num']);exit;
+                                    
+            						echo baiduseo_siliansc();exit;
             					}else{
             						echo json_encode(['msg'=>3]);exit; 
             					}
@@ -1872,6 +1808,97 @@ function BaiduSEO_post(){
                                 add_option('baiduseo_pltsdayts',['time'=>$currnetTime,'count'=>$count]);
                             }
                             echo json_encode(['msg'=>"推送成功{$count}条,剩余配额：{$res['remain_daily']}条",'status'=>1]);exit;
+            			    break;
+            			case 24:
+            			    if(!$pay){
+            					echo json_encode(['msg'=>3]);exit; 
+            				}
+                            if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            				$num = (int)$data['num'];
+            				$page = (int)$data['page'];
+            				$tag_num = (int)$data['tag_num'];
+            				$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post"',ARRAY_A);
+            				$total = count($article);
+            				$start = ($num-1)*$page;
+            				$list = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" limit '.$start.','.$page,ARRAY_A);
+            				if(!empty($list)){
+            				foreach($list as $key=>$val){
+            				    // var_dump($val['ID'].',');
+            				    $tag_article = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'term_relationships as a left join '.$wpdb->prefix.'term_taxonomy as b on a.term_taxonomy_id=b.term_taxonomy_id where  a.object_id='.$val['ID'].' and b.taxonomy="post_tag"' ,ARRAY_A);
+            				    
+            				    if(!empty($tag_article)){
+            				        $count = count($tag_article);
+            				    }else{
+            				        $count = 0;
+            				    }
+            				//     var_dump($tag_num).',';
+            				//   var_dump($count);
+            				    if($count==$tag_num){
+            				       
+            				    }elseif($count<$tag_num){
+            				        
+            				        $tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+                                    $nos =0;
+                                    foreach($tags as $k=>$v){
+                                        
+                                        $term_taxonomy = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where term_id=  '.$v['term_id'].' and 	taxonomy="post_tag"',ARRAY_A);
+                                      if(!empty($term_taxonomy)){
+                                       
+                                            $res = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_relationships where object_id=  '.$val['ID'].' and term_taxonomy_id='.$term_taxonomy[0]['term_taxonomy_id'],ARRAY_A);
+                                            
+                                            if(empty($res)){
+                                               
+                                                // var_dump($tag_num-$count);
+                                                if($nos<($tag_num-$count)){
+                                                    
+                                                   
+                                            	    if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($v['name']).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',get_post($val['ID'])->post_content,$matches))
+                                            		{
+                                            		    
+                                    					$re = $wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$val['ID'],'term_taxonomy_id'=>$term_taxonomy[0]['term_taxonomy_id']]);
+                                    					if($re){
+                                    					    ++$nos;
+                                    					}
+                                    					$counts = $wpdb->query('select * from '.$wpdb->prefix . 'term_relationships where  term_taxonomy_id='.$term_taxonomy[0]['term_taxonomy_id'],ARRAY_A);
+    
+                                    	                $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$counts],['term_taxonomy_id'=>$term_taxonomy[0]['term_taxonomy_id']]);
+                                    	                
+                                    	                
+                                            		}
+                                                }
+                                            }
+                                        }
+                                    }
+            				    }elseif($count>$tag_num){
+            				       
+            				        $no = 0;
+            				        foreach($tag_article as $k=>$v){
+            				     
+            				            if($no<($count-$tag_num)){
+            				                
+            				                $re = $wpdb->query( "DELETE FROM " . $wpdb->prefix . "term_relationships where object_id=  ".$v['object_id'].' and term_taxonomy_id='.$v['term_taxonomy_id'] );
+            				                if($re){
+            				                    ++$no;
+            				                }
+            				                $counts = $wpdb->query('select * from '.$wpdb->prefix . 'term_relationships where  term_taxonomy_id='.$v['term_taxonomy_id'],ARRAY_A);
+                        	                $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$counts],['term_taxonomy_id'=>$v['term_taxonomy_id']]);
+            				                
+            				            }
+            				            
+            				        }
+            				        
+            				    }
+            				}
+            			
+            				echo json_encode(['num'=>$num,'percent'=>round(100*($start+count($list))/$total,2).'%','page'=>$page,'tag_num'=>$tag_num,'status'=>1]);exit;
+            				}
+            			   	
+            				else{
+            				    echo json_encode(['msg'=>"操作完成",'status'=>0]);exit;
+            				}
             			    break;
             			
             		}
