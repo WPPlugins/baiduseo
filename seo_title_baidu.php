@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.1.9
+Version: 0.2.0
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -384,6 +384,7 @@ if(isset($_GET['zhou']) && isset($_GET['BaiduSEO'])){
 add_action( 'wp', 'baiduseo_tagchange' );
 function baiduseo_tagchange(){
 	if(is_single()){
+	    $id = get_the_ID();
 		function baiduseo_contents($content){
 			// var_dump(BaiduSEO_addlink($content));
 			return  BaiduSEO_addlink($content);

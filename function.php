@@ -886,12 +886,13 @@ function BaiduSEO_keywords($keywords){
 }
 function BaiduSEO_addlink($content){
 	global $wpdb;
+	 $id = get_the_ID();
 	$Tag_manage = get_option('baiduseo_tag_manage');
 
     if($Tag_manage){
         
     	if(isset($Tag_manage['open']) && ($Tag_manage['open']==1)){
-			$tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+			$tags=$wpdb->get_results('select a.* from ('.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id) left join '.$wpdb->prefix . 'term_relationships as c on b.term_taxonomy_id =c.term_taxonomy_id  where b.taxonomy="post_tag" and c.object_id='.$id,ARRAY_A);
 	        if(is_array($tags)||is_object($tags))
 	        {
 	            foreach ($tags as $val)
@@ -945,7 +946,7 @@ function BaiduSEO_addlink($content){
 	        }
 	    	return $content;
     	}else{
-	    	$tags=$wpdb->get_results('select * from '.$wpdb->prefix . 'terms',ARRAY_A);
+	    	$tags=$wpdb->get_results('select a.* from ('.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id) left join '.$wpdb->prefix . 'term_relationships as c on b.term_taxonomy_id =c.term_taxonomy_id  where b.taxonomy="post_tag" and c.object_id='.$id,ARRAY_A);
 	        if(is_array($tags)||is_object($tags))
 	        {
 	            foreach ($tags as $val)
@@ -981,7 +982,7 @@ function BaiduSEO_preg($str)
 {
 	$str=strtolower(trim($str));
 	$replace=array('\\','+','*','?','[','^',']','$','(',')','{','}','=','!','<','>','|',':','-',';','\'','\"','/','%','&','_','`');
-    return str_replace($replace,"",$str);;
+    return str_replace($replace,"",$str);
 }
 function BaiduSEO_post(){
     global $wpdb;
