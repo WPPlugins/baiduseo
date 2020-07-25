@@ -1,14 +1,14 @@
 ﻿=== 百度站长SEO合集 ===
 Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
-Tags: baidu, 百度, 百度站长平台, tag标签内链, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, SEO优化, sitemap, 百度收录查询, 图片alt标签, 301/404, 一键推送。
+Tags: baidu, 百度, 百度站长平台, tag标签内链, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, category隐藏, SEO优化, sitemap, 百度收录查询, 图片alt, 图片title,301/404, 一键推送。
 Requires at least: 4.8
 Tested up to: 5.3.2
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、category隐藏、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
 == Description ==
 含百度站长、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
 
@@ -28,7 +28,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 Sitemap推送功能也是百度站长URL提交功能之一，自动读取文章、列表、其他页面等HTML的页面进行生成SITEMAP，并且会根据文章新旧程度定级文章的权重，最大是1.0分配的是首页，0.9是最新的文章，其他陈旧文章0.5以此类推，也会生成HTML和XML的地图方便博主快速复制Sitemap地址，到百度站长平台提交sitemap地址，省去人工生成更新SITEMAP时间，提高优化效率。
 
-5、图片Alt标签填充
+5、图片Alt标签填充，增加图片title属性，已经选择方式。
 
 主要是利于网站优化的一种，因为图片没有Alt标签会被搜索引擎对网站减分降低权重，因为我们不可能每个图片都可以去添加Alt标签，所以该功能可以大大降低人工成本，将Alt标签自动读取标题及相关的关键词，可以批量优化，减少人工添加的烦恼，从而提升网站权重。
 
@@ -61,6 +61,11 @@ Sitemap推送功能也是百度站长URL提交功能之一，自动读取文章�
 14、增加关键词排名查询监控系统，可以实时监控关键词排名多少，无需在借助其他工具查询。
 
 15、增加tag标签内链添加功能，可以指定关键词让所有文章内包含该关键词的字段拥有超链。该功能是有两种，指定跳转超链，或者自动跳转标签页，这是SEO高阶玩家的必备神器！
+
+16、增加category字段隐藏，更好的优化URL链接。
+
+17、增加分类栏目的SEO标题，关键词，描述SEO填写。
+
 
 **温馨提示**：
 上述部分功能，都为初始版本如果出现BUG问题请及时联系我们网址：<a href="https://www.seohnzz.com" rel="friend" title="沃之涛官网">www.seohnzz.com</a>
@@ -155,6 +160,10 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 12.tag标签内链功能
 
 == Changelog ==
+= 0.2.0 =（2020/07/25）
+*增加分类栏目的SEO填写
+*增加图片img的title和alt的多种选择方式
+*增加隐藏分类页隐藏URL地址category字段。
 = 0.2.0 =（2020/07/15）
 *优化tag标签限制数量问题
 = 0.1.9 =（2020/07/02）

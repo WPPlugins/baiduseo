@@ -14,14 +14,14 @@
 		</blockquote>
 		<div class="layui-tab">
 		  <ul class="layui-tab-title tab_main">
-		    <li class="layui-this">SEO首页</li>
+		    <li class="layui-this">SEO首页/分类</li>
 		    <li>百度站长</li>
 		    <li>批量推送</li>
 		    <li>快速收录</li>
 		    <li>sitemap</li>
 		    <li>rotbots生成</li>
 		    <li>alt/tag内链</li>
-		    <li>301重向&404页面</li>
+		    <li>301&404&category</li>
 		    <li>百度收录查询</li>
 		    <li>网站蜘蛛</li>
 		    <li>网站死链</li>
@@ -38,7 +38,6 @@
 				    <div class="layui-input-block">
 				    	<?php 
 				    		if(isset($seo['istrue'])&&($seo['istrue']==1)){      		   	    				 		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	
-				      				  
 				      		}else{    	   		      	 	    	
 				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';	  
 				      		}     				 		     	  	 		
@@ -69,7 +68,55 @@
 				    </div>
 				  </div>
 				</form>
-
+				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>分类</legend>
+				</fieldset>
+                	<form class="layui-form" action="" method="post" onsubmit="return false">
+                        <div class="layui-form-item">
+                          <label class="layui-form-label">请选择分类</label>
+                          <div class="layui-input-inline">
+                            <select  lay-verify="required" lay-search="" name="cate">
+                                <?php
+                                    foreach($cate as $key=>$val){
+                                        echo '<option value="'.$val['term_id'].'">'.$val['name'].'</option>';
+                                    }
+                                
+                                ?>
+                              
+                            </select>
+                          </div>
+                        </div>
+                         <div class="layui-form-item">
+    				    <label class="layui-form-label">标题</label>
+    				    <div class="layui-input-block">
+    				      <input type="text" name="title"  lay-verify="required" autocomplete="off" placeholder="请输入标题" class="layui-input" value="">
+    				    </div>
+    				     
+    				  </div>
+    				  <div class="layui-form-item">
+    				    <label class="layui-form-label">关键词</label>
+    				    <div class="layui-input-block">
+    				      <input type="text" name="keywords"  lay-verify="required" autocomplete="off" placeholder="请输入关键词" class="layui-input" value="">
+    				      <span style="color:red">注意：如果您开启了主题内设置的关键词，请不要重复该功能否则会出现重复情况。</span>
+    				    </div>
+    				     
+    				  </div>
+    				  
+    				  <div class="layui-form-item layui-form-text">
+    				    <label class="layui-form-label">描述</label>
+    				    <div class="layui-input-block">
+    				      <textarea placeholder="请输入描述" lay-verify="required" class="layui-textarea" name="description"></textarea>
+    				    </div>
+    				  </div>
+    				  <div class="layui-form-item">
+    				  	<input type="hidden" name="BaiduSEO" value="25">
+    				  	<input type="hidden" name="action" value="BaiduSEO">
+    				  	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
+    				    <div class="layui-input-block">
+    				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo25">保存</button>
+    				    </div>
+    				  </div>
+    				</form>
 				
 		    </div>
 		    <div class="layui-tab-item main_list" >
@@ -369,25 +416,25 @@ Sitemap: </textarea>';
 		    </div>
 		    <div class="layui-tab-item main_list" >
 		    	<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>alt属性</legend>
+				  <legend>alt/title属性</legend>
 				</fieldset>
 				<form class="layui-form" action="">
-				  <div class="layui-form-item">
-				    <label class="layui-form-label">是否开启</label>
-				    <div class="layui-input-block">
-				    	<?php 
-				    		if($alt){
-				    			 echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';
-				    		}else{
-				    			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF">';
-				    		}
-				    	?>
-				     
-				     
-				    </div>
-				     
-				  </div>
-			
+				 <div class="layui-form-item">
+                    <label class="layui-form-label">alt属性</label>
+                    <div class="layui-input-block">
+                      <input type="radio" name="alt" value="0" title="关闭" <?php if((isset($alt['alt']) && ($alt['alt']==0))|| !isset($alt['alt'])){ echo 'checked=""';}?>>
+                      <input type="radio" name="alt" value="1" title="文章标题" <?php if(isset($alt['alt']) && ($alt['alt']==1)){ echo 'checked=""';}?>>
+                      <input type="radio" name="alt" value="2" title="图片名称" <?php if(isset($alt['alt']) && ($alt['alt']==2)){ echo 'checked=""';}?>>
+                    </div>
+                  </div>
+			      <div class="layui-form-item">
+                    <label class="layui-form-label">title属性</label>
+                    <div class="layui-input-block">
+                      <input type="radio" name="title" value="0" title="关闭" <?php if((isset($alt['title']) && ($alt['title']==0))|| !isset($alt['title'])){ echo 'checked=""';}?>>
+                      <input type="radio" name="title" value="1" title="文章标题" <?php if(isset($alt['title']) && ($alt['title']==1)){ echo 'checked=""';}?>>
+                      <input type="radio" name="title" value="2" title="图片名称" <?php if(isset($alt['title']) && ($alt['title']==2)){ echo 'checked=""';}?> >
+                    </div>
+                  </div>
 				  <div class="layui-form-item">
 				   		<div class="layui-input-block">主要是利于网站优化的一种，因为图片没有Alt标签会被搜索引擎对网站减分降低权重，因为我们不可能每个图片都可以去添加Alt标签，所以该功能可以大大降低人工成本，将Alt标签自动读取标题及相关的关键词，可以批量优化，减少人工添加的烦恼，从而提升网站权重。</div>
 				   		<div class="layui-input-block" style="color:red">（注意：atl标签开启后改变的是文章内img图片,缩略图是因主题影响无法添加alt标签，如果您有特殊要求可以联系客服人工处理。）</div>
@@ -541,6 +588,37 @@ Sitemap: </textarea>';
 				    	<input type="hidden" name="action" value="BaiduSEO">
 				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
 				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo8">提交</button>
+				    </div>
+				  </div>
+				</form>
+					<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+				  <legend>category</legend>
+				</fieldset>
+				<form class="layui-form" action="">
+				 <div class="layui-form-item">
+				    <label class="layui-form-label">是否开启</label>
+				    <div class="layui-input-block">
+				    		<?php if(isset($category['istrue'])&&($category['istrue']==1)){
+					    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF" checked="">';     	  				    	 	 		 	
+					    	}else{      		 	 	    		   		 
+					    		echo '<input type="checkbox" name="open" lay-skin="switch" lay-text="ON|OFF">';    	 	   		    	   	  	
+					    	}    	  		  	      		 	  
+				    	?>
+				      
+				     
+				    </div>
+				     
+				  </div>
+				  <div class="layui-form-item">
+				   		<div class="layui-input-block">去除分类页面链接中的"category"等字段</div>
+				   		
+				  </div>
+				  <div class="layui-form-item">
+				    <div class="layui-input-block">
+				    	<input type="hidden" name="BaiduSEO" value="26">
+				    	<input type="hidden" name="action" value="BaiduSEO">
+				    	<input type="hidden" name="nonce" value="<?php echo wp_create_nonce('BaiduSEO');?>">
+				      <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo26">提交</button>
 				    </div>
 				  </div>
 				</form>
@@ -1543,6 +1621,54 @@ Sitemap: </textarea>';
 			    return false;
 			});
 			form.on('submit(demo21)', function(data){
+			  	$.ajax({
+			  		url:'',
+			  		data:{data:JSON.stringify(data.field)},
+			  		type:'post',
+			  		dataType:'json',
+			  		success:function(data){
+			  			if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+						  
+							});
+			  			}else if(data.msg==1){
+			  				layer.alert('保存成功');
+			  			}else{
+			  				layer.msg('保存失败，请刷新后重试');
+			  			}
+			  		}
+			  	})
+			    return false;
+			});
+			form.on('submit(demo25)', function(data){
+			  	$.ajax({
+			  		url:'',
+			  		data:{data:JSON.stringify(data.field)},
+			  		type:'post',
+			  		dataType:'json',
+			  		success:function(data){
+			  			if(data.msg==3){
+			  				layer.confirm('该功能,点击‘确定’后登录官网进行授权', {
+							  btn: ['确定','取消'] //按钮
+							}, function(){
+							  window.location.href='http://wp.seohnzz.com/mch/login/index#enroll';
+							}, function(){
+						  
+							});
+			  			}else if(data.msg==1){
+			  				layer.alert('保存成功');
+			  			}else{
+			  				layer.msg('保存失败，请刷新后重试');
+			  			}
+			  		}
+			  	})
+			    return false;
+			});
+			form.on('submit(demo26)', function(data){
 			  	$.ajax({
 			  		url:'',
 			  		data:{data:JSON.stringify(data.field)},

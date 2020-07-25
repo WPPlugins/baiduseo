@@ -745,9 +745,29 @@ function  baiduseo_mainpage(){
          
         }
        add_action( 'wp_head', 'baiduseo_seo_change' );
+    }elseif(is_category()){
+        
+        $cate = get_the_category();
+           
+       
+        function baiduseo_seo_change(){
+            $cate = get_the_category();
+            if(isset($cate[0]->cat_ID)){
+                $seo = get_option('baiduseo_cate_'.$cate[0]->cat_ID);
+                if($seo){
+                    echo '<title>'.$seo['title'].'</title>'."\n";
+                    echo sprintf('<meta name="keywords" content="%s" />'."\n",$seo['keywords']);
+                    echo sprintf('<meta name="description" content="%s" />'."\n",$seo['description']);
+                }
+            }
+         
+        }
+        add_action( 'wp_head', 'baiduseo_seo_change',1 );
+        
     }
     
 }
+
 
 function baiduseo_zhizhu($type){
 
@@ -886,7 +906,66 @@ function BaiduSEO_keywords($keywords){
 }
 function BaiduSEO_addlink($content){
 	global $wpdb;
-	 $id = get_the_ID();
+	$post_title = get_the_title();
+	$alt = get_option('seo_alt_auto');
+    
+	if((isset($alt['alt']) && $alt['alt']) || (isset($alt['title']) && $alt['title'])){
+    	if(preg_match_all('#<img([^>]+)>#is',$content,$match)){
+    
+            $img_seo = array();
+            $img_idx = -1;
+            foreach($match[0] as $k=>$img){
+                if(!preg_match('#src=.+#',$img)){
+                    continue;
+                }
+    
+                $src_img = $img;
+                $img = str_replace(array('alt=""',"alt=''",'title=""',"title=''"),'',$img);
+    
+                $img_key = md5($img);
+    
+                if(!isset($img_seo[$img_key])){
+                    $img_idx ++;
+                    $img_seo[$img_key] = $img_idx;
+                }
+                $img_k = $img_seo[$img_key];
+    
+                $add_html = '';
+    
+                if(isset($alt['title']) && $alt['title'] && !preg_match('#\s+title=.+?#is',$img)){
+    
+                    if($alt['title']=='2'){
+                        if(preg_match('#/.+?\.(jpg|jpeg|gif|webp|png|bmp)#is',$img,$name_match)){
+                            $add_html .= ' title="'.esc_attr(basename($name_match[0])).'插图'.($img_k?'('.$img_k.')':'').'"';
+                        }
+                    }else if($post_title){
+    
+                        $add_html .= ' title="'.esc_attr($post_title).'插图'.($img_k?'('.$img_k.')':'').'"';
+                    }
+                }
+                if(isset($alt['alt']) && $alt['alt'] && !preg_match('#\s+alt=.+?#is',$img)){
+    
+                    if($alt['alt'] == '2'){
+                        if(preg_match('#/.+?\.(jpg|jpeg|gif|webp|png|bmp)#is',$img,$name_match)){
+                            $add_html .= ' alt="'.esc_attr(basename($name_match[0])).'插图'.($img_k?'('.$img_k.')':'').'"';
+                        }
+                    }else if($post_title){
+                        $add_html .= ' alt="'.esc_attr($post_title).'插图'.($img_k?'('.$img_k.')':'').'"';
+                    }
+                }
+                if(!$add_html){
+                    continue;
+                }
+    
+                $original = str_replace(array('alt=""',"alt=''",'title=""',"title=''"),'',$match[1][$k]);
+    
+                $new_img = '<img'.$add_html.' '.$original.'>';
+                $content = str_replace($src_img,$new_img,$content);
+            }//end foreach match
+    
+        }
+	}
+	$id = get_the_ID();
 	$Tag_manage = get_option('baiduseo_tag_manage');
 
     if($Tag_manage){
@@ -1119,12 +1198,15 @@ function BaiduSEO_post(){
             	            }
                             echo json_encode(['msg'=>1]);exit;    	    		      						 
             				break;      			 	       	 	   
-            			case 7: 
-            				if(isset($data['close'])){     	 	 	      	  		 	 
-            					baiduseo_altarticlechange(1);exit;    		    		       	   	
-            				}else{      						    			 		 	
-            					baiduseo_altarticlechange(0);exit;       			      							 
-            				}    		 			 	    		 	 		 
+            			case 7:
+            			    $alt_seo = ['alt'=>(int)$data['alt'],'title'=>(int)$data['title']];
+            			    $alt = get_option('seo_alt_auto');
+                            if($alt){
+                            	update_option('seo_alt_auto',$alt_seo);
+                            }else{
+                                add_option('seo_alt_auto',$alt_seo);
+                            } 
+            			    echo json_encode(['msg'=>1]);exit;  			      							 
             				break;     		  	        	 				
             			case 8:     	    	     	 		  	 
             				   			    	 	 	 	 
@@ -1901,11 +1983,142 @@ function BaiduSEO_post(){
             				    echo json_encode(['msg'=>"操作完成",'status'=>0]);exit;
             				}
             			    break;
+            	        case 25:
+            	            if(!$pay){
+            					echo json_encode(['msg'=>3]);exit; 
+            				}
+                            if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            			
+            				$cate = (int)$data['cate'];
+            				$seo = ['keywords'=>sanitize_text_field($data['keywords']),'description'=>sanitize_textarea_field($data['description']),'title'=>sanitize_text_field($data['title'])];   
+            				$seo_init = get_option('baiduseo_cate_'.$cate);
+            				
+            	            if($seo_init){
+            	            	update_option('baiduseo_cate_'.$cate,$seo);
+            	            }else{
+            	            	add_option('baiduseo_cate_'.$cate,$seo);
+                        	} 
+                        	echo json_encode(['msg'=>1]);exit;
+            	            break;
+            	           case 26:
+            	                if(!$pay){
+                					echo json_encode(['msg'=>3]);exit; 
+                				}
+                                if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+                				}else{
+                					echo json_encode(['msg'=>3]);exit;	
+                				}
+            	               if(isset($data['open'])){
+            	                   $cate = ['istrue'=>1];
+            	               }else{
+            	                   $cate = ['istrue'=>0];
+            	               }
+            	               $seo_init = get_option('baiduseo_category');
+            				
+                	            if($seo_init){
+                	            	update_option('baiduseo_category',$cate);
+                	            }else{
+                	            	add_option('baiduseo_category',$cate);
+                            	} 
+                            	echo json_encode(['msg'=>1]);exit;
+            	               break;
             			
             		}
         	    }
     	
     
-}    			  			 
+}
 
+
+}
+function baiduseo_refreshrules() {
+	global $wp_rewrite;
+	$wp_rewrite->flush_rules();
+}
+
+function baiduseo_deactivate() {
+	remove_filter( 'category_rewrite_rules', 'baiduseo_rewriterules' ); // We don't want to insert our custom rules again
+	baiduseo_refreshrules();
+}
+
+/**
+ * Removes category base.
+ *
+ * @return void
+ */
+function baiduseo_permastruct()
+{
+	global $wp_rewrite;
+	global $wp_version;
+
+	if ( $wp_version >= 3.4 ) {
+		$wp_rewrite->extra_permastructs['category']['struct'] = '%category%';
+	} else {
+		$wp_rewrite->extra_permastructs['category'][0] = '%category%';
+	}
+}
+
+function baiduseo_rewriterules($category_rewrite) {
+	global $wp_rewrite;
+	$category_rewrite=array();
+
+	/* WPML is present: temporary disable terms_clauses filter to get all categories for rewrite */
+	if ( class_exists( 'Sitepress' ) ) {
+		global $sitepress;
+
+		remove_filter( 'terms_clauses', array( $sitepress, 'terms_clauses' ) );
+		$categories = get_categories( array( 'hide_empty' => false ) );
+		//Fix provided by Albin here https://wordpress.org/support/topic/bug-with-wpml-2/#post-8362218
+		//add_filter( 'terms_clauses', array( $sitepress, 'terms_clauses' ) );
+		add_filter( 'terms_clauses', array( $sitepress, 'terms_clauses' ), 10, 4 );
+	} else {
+		$categories = get_categories( array( 'hide_empty' => false ) );
+	}
+
+	foreach( $categories as $category ) {
+		$category_nicename = $category->slug;
+
+		if ( $category->parent == $category->cat_ID ) {
+			$category->parent = 0;
+		} elseif ( $category->parent != 0 ) {
+			$category_nicename = get_category_parents( $category->parent, false, '/', true ) . $category_nicename;
+		}
+
+		$category_rewrite['('.$category_nicename.')/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$'] = 'index.php?category_name=$matches[1]&feed=$matches[2]';
+		$category_rewrite["({$category_nicename})/{$wp_rewrite->pagination_base}/?([0-9]{1,})/?$"] = 'index.php?category_name=$matches[1]&paged=$matches[2]';
+		$category_rewrite['('.$category_nicename.')/?$'] = 'index.php?category_name=$matches[1]';
+	}
+
+	// Redirect support from Old Category Base
+	$old_category_base = get_option( 'category_base' ) ? get_option( 'category_base' ) : 'category';
+	$old_category_base = trim( $old_category_base, '/' );
+	$category_rewrite[$old_category_base.'/(.*)$'] = 'index.php?category_redirect=$matches[1]';
+
+	return $category_rewrite;
+}
+
+function baiduseo_queryvars($public_query_vars) {
+	$public_query_vars[] = 'category_redirect';
+	return $public_query_vars;
+}
+
+/**
+ * Handles category redirects.
+ *
+ * @param $query_vars Current query vars.
+ *
+ * @return array $query_vars, or void if category_redirect is present.
+ */
+function baiduseo_request($query_vars) {
+	if( isset( $query_vars['category_redirect'] ) ) {
+		$catlink = trailingslashit( get_option( 'home' ) ) . user_trailingslashit( $query_vars['category_redirect'], 'category' );
+		status_header( 301 );
+		header( "Location: $catlink" );
+		exit();
+	}
+
+	return $query_vars;
 }

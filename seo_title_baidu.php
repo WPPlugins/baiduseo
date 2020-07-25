@@ -1,8 +1,8 @@
 <?php  
 /*
 Plugin Name: 百度站长SEO合集
-Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt标签、天级推送、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.2.0
+Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt、图片title、快速收录、百度自动推送、category隐藏、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+Version: 0.2.1
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -356,6 +356,8 @@ function baiduseo_addpages() {
         $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
         $baiduseo_dayts_num = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A));
         $silian = get_option('seo_baidu_silian');
+        $cate = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="category"',ARRAY_A);
+        $category = get_option('baiduseo_category');
 		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
 	}
 }
@@ -391,6 +393,25 @@ function baiduseo_tagchange(){
 		}
 		add_filter('the_content', 'baiduseo_contents',1);
 	}
+}
+register_activation_hook(__FILE__,    'baiduseo_refreshrules');
+register_deactivation_hook(__FILE__,  'baiduseo_deactivate');
+$category = get_option('baiduseo_category');
+if(isset($category['istrue']) && ($category['istrue']==1)){
+    add_action('init',              'baiduseo_refreshrules');
+    /* actions */
+    add_action('created_category',  'baiduseo_refreshrules');
+    add_action('delete_category',   'baiduseo_refreshrules');
+    add_action('edited_category',   'baiduseo_refreshrules');
+    add_action('init',              'baiduseo_permastruct');
+
+    /* filters */
+    add_filter('category_rewrite_rules', 'baiduseo_rewriterules');
+    add_filter('query_vars',             'baiduseo_queryvars');   
+    add_filter('request',                'baiduseo_request');
+}else{
+    remove_filter( 'category_rewrite_rules', 'baiduseo_rewriterules' ); // We don't want to insert our custom rules again
+    add_action('init',              'baiduseo_refreshrules');
 }
 
 
