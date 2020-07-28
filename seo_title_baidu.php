@@ -1,8 +1,8 @@
 <?php  
 /*
 Plugin Name: 百度站长SEO合集
-Description: 合集含有百度站长、tag标签内链、关键词排名查询监控、百度蜘蛛、死链查询、百度地图sitemap、robots、图片alt、图片title、快速收录、百度自动推送、category隐藏、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.2.1
+Description: 含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、category隐藏、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
+Version: 0.2.2
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -279,7 +279,7 @@ function baiduseo_addpages() {
 		//初始化seo首页
 		$seo = get_option('seo_init');
 		if(!$seo || (!is_array($seo))){
-			$seo =['istrue'=>0,'keywords'=>'','description'=>''];
+			$seo =['keywords'=>'','description'=>''];
 		}
 		//初始化百度站长
 		$seo_baidu_xzh = get_option('seo_baidu_xzh');

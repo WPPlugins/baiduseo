@@ -26,6 +26,7 @@
 		    <li>网站蜘蛛</li>
 		    <li>网站死链</li>
 		    <li>关键词排名</li>
+		    <li>功能授权</li>
 		  </ul>
 		  <div class="layui-tab-content">
 		    <div class="layui-tab-item layui-show main_list">
@@ -34,20 +35,9 @@
 				</fieldset>
 				<form class="layui-form" action="" method="post" onsubmit="return false">
 				  <div class="layui-form-item">
-				    <label class="layui-form-label">是否开启</label>
-				    <div class="layui-input-block">
-				    	<?php 
-				    		if(isset($seo['istrue'])&&($seo['istrue']==1)){      		   	    				 		echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" checked="">';    	
-				      		}else{    	   		      	 	    	
-				      			echo '<input type="checkbox" name="close" lay-skin="switch" lay-text="ON|OFF" >';	  
-				      		}     				 		     	  	 		
-				      	?>
-				    </div>
-				  </div>
-				  <div class="layui-form-item">
 				    <label class="layui-form-label">关键词</label>
 				    <div class="layui-input-block">
-				      <input type="text" name="keywords"  lay-verify="required" autocomplete="off" placeholder="请输入关键词" class="layui-input" value="<?php echo $seo['keywords']; ?>">
+				      <input type="text" name="keywords" autocomplete="off" placeholder="请输入关键词" class="layui-input" value="<?php echo $seo['keywords']; ?>">
 				      <span style="color:red">注意：如果您开启了主题内设置的关键词，请不要重复该功能否则会出现重复情况。</span>
 				    </div>
 				     
@@ -56,7 +46,7 @@
 				  <div class="layui-form-item layui-form-text">
 				    <label class="layui-form-label">首页描述</label>
 				    <div class="layui-input-block">
-				      <textarea placeholder="请输入首页描述" lay-verify="required" class="layui-textarea" name="description"><?php echo esc_textarea($seo['description']); ?></textarea>
+				      <textarea placeholder="请输入首页描述" class="layui-textarea" name="description"><?php echo esc_textarea($seo['description']); ?></textarea>
 				    </div>
 				  </div>
 				  <div class="layui-form-item">
@@ -89,14 +79,14 @@
                          <div class="layui-form-item">
     				    <label class="layui-form-label">标题</label>
     				    <div class="layui-input-block">
-    				      <input type="text" name="title"  lay-verify="required" autocomplete="off" placeholder="请输入标题" class="layui-input" value="">
+    				      <input type="text" name="title"   autocomplete="off" placeholder="请输入标题" class="layui-input" value="">
     				    </div>
     				     
     				  </div>
     				  <div class="layui-form-item">
     				    <label class="layui-form-label">关键词</label>
     				    <div class="layui-input-block">
-    				      <input type="text" name="keywords"  lay-verify="required" autocomplete="off" placeholder="请输入关键词" class="layui-input" value="">
+    				      <input type="text" name="keywords"   autocomplete="off" placeholder="请输入关键词" class="layui-input" value="">
     				      <span style="color:red">注意：如果您开启了主题内设置的关键词，请不要重复该功能否则会出现重复情况。</span>
     				    </div>
     				     
@@ -105,7 +95,7 @@
     				  <div class="layui-form-item layui-form-text">
     				    <label class="layui-form-label">描述</label>
     				    <div class="layui-input-block">
-    				      <textarea placeholder="请输入描述" lay-verify="required" class="layui-textarea" name="description"></textarea>
+    				      <textarea placeholder="请输入描述"  class="layui-textarea" name="description"></textarea>
     				    </div>
     				  </div>
     				  <div class="layui-form-item">
@@ -148,14 +138,6 @@
 				    	?>
 				      
 				    </div>
-				  </div>
-				 <div class="layui-form-item layui-form-text" style="display:none">
-				    <label class="layui-form-label">自动推送的js</label>
-				    <div class="layui-input-block">
-				      <textarea placeholder="请输入自动推送的js" class="layui-textarea" name="js_zd"><?php echo $seo_baidu_xzh['js_zd']; ?></textarea>
-				      <span>出现在网站底部 body 前，主要用于站长统计代码/自动推送代码</span>
-				    </div>
-
 				  </div>
 				  <div class="layui-form-item layui-form-text">
 				    <div class="layui-input-block">站长自动提交：<?php echo $zz_baidu; ?>条 失败0条</div>
@@ -891,6 +873,263 @@ Sitemap: </textarea>';
 				    
 				</form>
 		    </div>
+		    <div class="layui-tab-item main_list">
+		          <table class="layui-table">
+                <colgroup>
+                  <col width="33%">
+                  <col width="33%">
+                  <col>
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>功能对比</th>
+                    <th>免费版</th>
+                    <th>授权版</th>
+                  </tr> 
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SEO首页</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>SEO分栏页</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>百度站长信息</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>百度站长批量推送</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>快速收录手动提交</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  
+                  <tr>
+                    <td>sitemap开启</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>robots生成</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>图片alt属性</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>图片title属性</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>301重向检测</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>404页面</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>百度收录查询</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>网站蜘蛛开启</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>网站蜘蛛分类查询</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>网站蜘蛛按时间查询</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr><tr>
+                    <td>网站蜘蛛抓取地址</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>网站蜘蛛抓取状态</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  
+                  <tr>
+                    <td>百度站长自动推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>百度站长一键推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>百度站长定时推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>快速收录自动推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  
+                  <tr>
+                    <td>快速收录一键推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>快速收录定时推送</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>百度快速收录一键重置</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                    
+                  </tr>
+                  <tr>
+                    <td>sitemap自动生成</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>tag标签内链</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>关键词加粗</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>关键词变色</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>关键词带超链</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>添加tag</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>文章一键打标签</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                   <tr>
+                    <td>分栏页链接去category</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>批量推送未收录文章到百度</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                 
+                  <tr>
+                    <td>百度蜘蛛清除记录</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>死链生成</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>死链一键更新</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>死链定时更新</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                  <tr>
+                    <td>关键词排名(pc版)</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                   <tr>
+                    <td>关键词排名(手机版)</td>
+                    <td>无</td>
+                    <td><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/duihao.png"></td>
+                  </tr>
+                </tbody>
+              </table>
+              <style>
+                    .connect>div{
+                      margin-left:20px;
+                      line-height:30px;
+                    }
+              </style>
+              <div style="border:2px solid #ccc;overflow:hidden" class="connect">
+                <div style="float:left">
+		        <div>百度站长SEO合集插件视频讲解（第一部）：<a href="https://www.seohnzz.com/archives/226.html" target="_blank">https://www.seohnzz.com/archives/226.html</a></div>
+		        <div>TAG标签使用方法视频讲解(第二部)：<a href="https://www.seohnzz.com/archives/276.html" target="_blank">https://www.seohnzz.com/archives/276.html</a></div>
+		        <div>交流QQ群：1077537009</div>
+		        <div>客服QQ：1500351892</div>
+		        <div>上述部分功能，都为初始版本如果出现BUG问题请及时联系我们网址：<a href="https://www.seohnzz.com" target="_blank">www.seohnzz.com</a></div>
+		        <div>需要注意本插件需要依赖于第三方授权才可以正常使用授权地址：<a href="https://www.seohnzz.com" target="_blank">wp.seohnzz.com</a></div>
+		        <div>在使用我们插件的同时请阅读我们的第三方用户服务协议条款：<a href="http://wp.seohnzz.com/mch/index/server" target="_blank">第三方用户服务协议条款</a></div>
+		        <div><a href="https://www.seohnzz.com">www.seohnzz.com(可接定制开发、网站、小程序、公众号、seo/sem优化)</a></div>
+		        </div>
+		        <div style="float:right">
+    		        <div style="float:left"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/zfb.png" style="width:234px"></div>
+    		        <div style="float:right"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/wx.png" style="width:230px"></div>
+		        </div>
+		    </div>
+		    </div>
+		    
 		  </div>
 		</div>
 		<script>
