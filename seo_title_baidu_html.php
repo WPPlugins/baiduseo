@@ -61,11 +61,11 @@
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
 				  <legend>分类</legend>
 				</fieldset>
-                	<form class="layui-form" action="" method="post" onsubmit="return false">
+                	<form class="layui-form cate_seo" action="" method="post" onsubmit="return false">
                         <div class="layui-form-item">
                           <label class="layui-form-label">请选择分类</label>
                           <div class="layui-input-inline">
-                            <select  lay-verify="required" lay-search="" name="cate">
+                            <select  lay-verify="required" lay-search="" name="cate" lay-filter="cate">
                                 <?php
                                     foreach($cate as $key=>$val){
                                         echo '<option value="'.$val['term_id'].'">'.$val['name'].'</option>';
@@ -76,7 +76,7 @@
                             </select>
                           </div>
                         </div>
-                         <div class="layui-form-item">
+                        <div class="layui-form-item">
     				    <label class="layui-form-label">标题</label>
     				    <div class="layui-input-block">
     				      <input type="text" name="title"   autocomplete="off" placeholder="请输入标题" class="layui-input" value="">
@@ -491,7 +491,8 @@ Sitemap: </textarea>';
 				    </div>
 				</div>
 				</form>
-				  <div class="list_key1">
+			
+					<div class="list_key1">
 					<div class="layui-block list" style="overflow:hidden;margin-top:20px;margin-left:80px">
 					
 						<div class="layui-input-inline">
@@ -503,10 +504,6 @@ Sitemap: </textarea>';
 					    <div class="layui-input-inline jiahao1"><img src="<?php echo  plugin_dir_url( __FILE__ );?>image/jiahao.png" style="width:30px;height:30px;"></div>
 					    
 					</div>
-					<p style="color:red">使用方法：<br/>
-		1、请确保“内链”选项已打开状态，否则无法关联URL。<br/>
-2、填写关键词，不输入URL提交后，自动生成tag分类页，关键词超链到tag分类页。<br/>
-3、填写关键词，填写URL，关键词超链到指定URL。</p>
 					</div>
 					<div style="border-top:1px solid #ccc;border-bottom:1px solid #ccc;min-height:200px;margin-top:20px">
 					    <form class="layui-form" action="">
@@ -538,7 +535,7 @@ Sitemap: </textarea>';
 		    </div>
 		    <div class="layui-tab-item main_list" >
 				<fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-				  <legend>301重向 <button class="layui-btn url_301">301检测</button></legend>
+				  <legend>301重向<button class="layui-btn url_301">301检测</button></legend>
 				</fieldset>
 				
 				<form class="layui-form" action="">
@@ -1231,7 +1228,39 @@ Sitemap: </textarea>';
 			  ,colorpicker = layui.colorpicker
 			  ,element= layui.element;
 			  var laydate = layui.laydate;
-				
+			 form.on('select(cate)', function(data){
+             	$.ajax({
+	        		url:'',
+	        		type:'post',
+	        		data:{data:'{"BaiduSEO":"27","id":'+data.value+',"nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
+	        		dataType: 'json',
+	        		success:function(data){
+	        			if(data.msg){
+	        			    if(data.cate.description!=undefined){
+	        			       $('.cate_seo').find('textarea[name="description"]').val(data.cate.description); 
+	        			    }else{
+	        			        $('.cate_seo').find('textarea[name="description"]').val('');
+	        			    }
+	        			    if(data.cate.title!=undefined){
+	        			        $('.cate_seo').find('input[name="title"]').val(data.cate.title); 
+	        			    }else{
+	        			        $('.cate_seo').find('input[name="title"]').val('');
+	        			    }
+	        			    if(data.cate.keywords!=undefined){
+	        			        $('.cate_seo').find('input[name="keywords"]').val(data.cate.keywords); 
+	        			    }else{
+	        			        $('.cate_seo').find('input[name="keywords"]').val('');
+	        			    }
+	        			}else{
+	        			     $('.cate_seo').find('textarea[name="description"]').val('');
+	        			     $('.cate_seo').find('input[name="title"]').val('');
+	        			     $('.cate_seo').find('input[name="keywords"]').val('');
+	        			}
+	        			
+	        		}
+	        	})
+			    return false;
+            });
 				var color = "<?php echo $Tag_manage['color']; ?>";
 			   //表单赋值
 				  colorpicker.render({
@@ -1938,6 +1967,7 @@ Sitemap: </textarea>';
 				  		layer.msg('请填写标签');return;
 				  	}
 				  	var url = $(this).prev('.layui-input-inline').find('input[name="url"]').val();
+				  
 				  	$.ajax({
 				  		url:'',
 				  		data:{data:'{"BaiduSEO":20,"tag":"'+tag+'","url":"'+url+'","nonce":"<?php echo wp_create_nonce('BaiduSEO');?>","action":"BaiduSEO"}'},
@@ -1963,6 +1993,7 @@ Sitemap: </textarea>';
 				  		}
 				  	})
 			})
+				
 			  
 			  form.on('submit(demo14)', function(data){
 			 

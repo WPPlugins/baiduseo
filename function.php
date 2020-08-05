@@ -1005,6 +1005,8 @@ function BaiduSEO_addlink($content){
         
     	if(isset($Tag_manage['open']) && ($Tag_manage['open']==1)){
 			$tags=$wpdb->get_results('select a.* from ('.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id) left join '.$wpdb->prefix . 'term_relationships as c on b.term_taxonomy_id =c.term_taxonomy_id  where b.taxonomy="post_tag" and c.object_id='.$id,ARRAY_A);
+			$tags1 = $wpdb->get_results('select * from '.$wpdb->prefix.'terms where slug= "" and tag_link!=""',ARRAY_A);
+			$tags = array_merge($tags,$tags1);
 	        if(is_array($tags)||is_object($tags))
 	        {
 	            foreach ($tags as $val)
@@ -1059,6 +1061,8 @@ function BaiduSEO_addlink($content){
 	    	return $content;
     	}else{
 	    	$tags=$wpdb->get_results('select a.* from ('.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id) left join '.$wpdb->prefix . 'term_relationships as c on b.term_taxonomy_id =c.term_taxonomy_id  where b.taxonomy="post_tag" and c.object_id='.$id,ARRAY_A);
+			$tags1 = $wpdb->get_results('select * from '.$wpdb->prefix.'terms where slug= "" and tag_link!=""',ARRAY_A);
+			$tags = array_merge($tags,$tags1);
 	        if(is_array($tags)||is_object($tags))
 	        {
 	            foreach ($tags as $val)
@@ -1766,35 +1770,38 @@ function BaiduSEO_post(){
             					echo json_encode(['msg'=>3]);exit;	
             				}
             				$res = $wpdb->insert($wpdb->prefix."terms",['name'=>sanitize_text_field($data['tag']),'tag_link'=>esc_url($data['url'])]);
-                            
+                           
                             if($res){ 
-                                
-                            	$id = $wpdb->insert_id;
-                            	$wpdb->update($wpdb->prefix . 'terms',['slug'=>$id],['term_id'=>$id]);
-                            	$wpdb->insert($wpdb->prefix."term_taxonomy",['term_id'=>$id,'taxonomy'=>'post_tag']);
-                            	$id_1 = $wpdb->insert_id;
-                            	$baiduseo_tag_manage = get_option('baiduseo_tag_manage');
-                            	if($baiduseo_tag_manage){
-                            	    if(isset($baiduseo_tag_manage['auto']) && $baiduseo_tag_manage['auto']){
-                            	        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit 10000',ARRAY_A);
-                            	
-                                    	foreach($article as $k=>$v){
-                                    		if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg(sanitize_text_field($data['tag'])).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$v['post_content'],$matches))
-                    	                	{
-                    	                		$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$v['ID'],'term_taxonomy_id'=>$id_1]);	
-                    	                		$term_taxonomy = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where  term_taxonomy_id='.$id_1 ,ARRAY_A);
-                    	                		
-                    	                		$count = $term_taxonomy[0]['count']+1;
-                    	                		
-                    	                		$res = $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$count],['term_taxonomy_id'=>$id_1]);
-                    	                		
-                    	                	}
-                                    	}
-                            	    }
-                            	}
-                            	
-                            	
-                            	echo json_encode(['msg'=>1,'tag'=>sanitize_text_field($data['tag']),'url'=>esc_url($data['url'])]);exit;	 
+                                if(!$data['url']){
+                                	$id = $wpdb->insert_id;
+                                	$wpdb->update($wpdb->prefix . 'terms',['slug'=>$id],['term_id'=>$id]);
+                                	$wpdb->insert($wpdb->prefix."term_taxonomy",['term_id'=>$id,'taxonomy'=>'post_tag']);
+                                	$id_1 = $wpdb->insert_id;
+                                	$baiduseo_tag_manage = get_option('baiduseo_tag_manage');
+                                	if($baiduseo_tag_manage){
+                                	    if(isset($baiduseo_tag_manage['auto']) && $baiduseo_tag_manage['auto']){
+                                	        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit 10000',ARRAY_A);
+                                	
+                                        	foreach($article as $k=>$v){
+                                        		if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg(sanitize_text_field($data['tag'])).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$v['post_content'],$matches))
+                        	                	{
+                        	                		$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$v['ID'],'term_taxonomy_id'=>$id_1]);	
+                        	                		$term_taxonomy = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where  term_taxonomy_id='.$id_1 ,ARRAY_A);
+                        	                		
+                        	                		$count = $term_taxonomy[0]['count']+1;
+                        	                		
+                        	                		$res = $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$count],['term_taxonomy_id'=>$id_1]);
+                        	                		
+                        	                	}
+                                        	}
+                                	    }
+                                	}
+                                	
+                                	
+                                	echo json_encode(['msg'=>1,'tag'=>sanitize_text_field($data['tag']),'url'=>esc_url($data['url'])]);exit;
+                                }else{
+                                    echo json_encode(['msg'=>1,'tag'=>sanitize_text_field($data['tag']),'url'=>esc_url($data['url'])]);exit;
+                                }
                             }else{    	  	 	      	  	 	  
                             	echo json_encode(['msg'=>0]);exit;    		 	 		     	 	    	
                             }     		 
@@ -2031,6 +2038,15 @@ function BaiduSEO_post(){
                             	} 
                             	echo json_encode(['msg'=>1]);exit;
             	               break;
+            	        case 27:
+            	            $cate = (int)$data['id'];
+            	            $baiduseo_cate = get_option('baiduseo_cate_'.$cate);
+            	            if($baiduseo_cate){
+            	                echo json_encode(['msg'=>1,'cate'=>$baiduseo_cate]);exit;
+            	            }else{
+            	                echo json_encode(['msg'=>0]);exit;
+            	            }
+            	            break;
             			
             		}
         	    }

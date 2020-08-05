@@ -3,8 +3,8 @@ Contributors: kelerkgibo
 Donate link: https://www.seohnzz.com
 Tags: baidu, 百度, 百度站长平台, tag标签内链, baiduseo, 关键词排名查询监控, 死链查询, 网站蜘蛛, robots, 百度推送, 百度搜索推送, category隐藏, SEO优化, sitemap, 百度收录查询, 图片alt, 图片title,301/404, 一键推送。
 Requires at least: 4.8
-Tested up to: 5.3.2
-Stable tag: 0.2.2
+Tested up to: 5.4.2
+Stable tag: 0.2.3
 License: GNU General Public License v2.0 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,11 @@ SEO合集插件是目前WordPress插件市场中功能最完善和最强大的<a
 12.tag标签内链功能
 
 == Changelog ==
+= 0.2.3 =（2020/08/4）
+*优化分栏SEO不显示问题
+*优化内链发布会生成tag标签问题
+*优化版本显示问题
+*增加插件的功能表
 = 0.2.2 =（2020/07/28）
 *分类免费功能和专业功能
 *优化部分插件性能问题
