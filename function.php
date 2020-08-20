@@ -7,7 +7,9 @@ function baiduseo_bdzzts($urls,$type=0,$datatype=1,$tishi=1,$count=0){
     $api = "http://data.zz.baidu.com/urls?site={$baidu['zz_url']}&token={$baidu['tokens']}";
     $result = wp_remote_post($api,['body'=>implode("\n", $urls)]);
     if(is_wp_error($result)){
-        echo json_encode(['msg'=>"推送失败，原因是服务器网络波动，请稍后重试",'status'=>0]);exit;
+        if($tishi){
+            echo json_encode(['msg'=>"推送失败，原因是服务器网络波动，请稍后重试",'status'=>0]);exit;
+        }
     }
     $result = wp_remote_retrieve_body($result);
     $res = json_decode($result,true);
@@ -186,10 +188,11 @@ function  baiduseo_articlepublish($post_ID){
     }
 }
 //文章生成是sitemap自动生成
-function baiduseo_sitemapsc_1(){
+function baiduseo_sitemapsc_1($page=1){
 	global $wpdb;
       //sitemap生成
     $sitemap = get_option('seo_baidu_sitemap');
+    
     $tzs = get_option('timezone_string'); 
 	//设置时区
 	$tzobj = timezone_open($tzs); 
@@ -197,73 +200,143 @@ function baiduseo_sitemapsc_1(){
 	//获取当前时间
 	$currnetTime= date_format($now, 'Y/m/d H:i:s');
     if(isset($sitemap['site_auto']) && ($sitemap['site_auto']==1)){
-    	$data = [    						      			  	 	
-            'site_auto'=>$sitemap['site_auto'],      		 		     			 	  	
-            'open'=>  $sitemap['open'],         	 	  	  
-            'time'=>$currnetTime,  	   			    	 				  
-        ];    
-    	
-        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc',ARRAY_A);
-        for($i=1;$i<=ceil(count($article)/5000);$i++){
-        	if($i>1){
-				$j = $i-1;
-				$data['sitemap_url'][]=get_option('siteurl').'/sitemap'.$j.'.xml';      			  	        	 		
-	            $data['sitemap_htmlurl'][]=get_option('siteurl').'/sitemap'.$j.'.html';
-			}else{
-				$data['sitemap_url'][]=get_option('siteurl').'/sitemap.xml';      			  	        	 		
-	            $data['sitemap_htmlurl'][]=get_option('siteurl').'/sitemap.html';
-	            
-			}
-			 $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
-	         $xml .= "<urlset>\n";
-	         $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
-	         $article2 = array_slice($article,($i-1)*5000,5000);
-	         if($i==1){
-	         	$xml .= "<url>\n";
+    	$data = $sitemap;
+    	$data['time'] = $currnetTime;
+    	if($page == 1){
+        	$data['sitemap_url'] = [];
+        	$data['sitemap_htmlurl'] = [];
+        }
+        if($page>1){
+        	$page1 = $page-1;
+	        $data['sitemap_url'][] = get_option('siteurl'). '/sitemap'.$page1.'.xml';
+	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap'.$page1.'.html';
+        }else{
+        	 $data['sitemap_url'][] = get_option('siteurl'). '/sitemap.xml';
+	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap.html';
+        }
+        $start = 2000*($page-1);
+        if(($sitemap['type1']==1)&&($sitemap['type2']==1)&&($sitemap['type3']==1)){
+            $type = 7;
+        }elseif(($sitemap['type2']==1)&&($sitemap['type3']==1)){
+            $type = 6;
+        }elseif(($sitemap['type1']==1)&&($sitemap['type3']==1)){
+             $type = 5;
+        }elseif(($sitemap['type1']==1)&&($sitemap['type2']==1)){
+             $type = 4;
+        }elseif($sitemap['type3']==1){
+             $type = 3;
+        }elseif($sitemap['type2']==1){
+             $type = 2;
+        }elseif($sitemap['type1']==1){
+             $type = 1;
+        }
+        switch($type){
+            case 1:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 2:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 3:
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 4:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $pages = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 5:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 6:
+                $pages = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                 $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 7:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $pages = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            
+        }
+        $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+         $xml .= "<urlset>\n";
+           $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
+           if($page==1){
+        		$xml .= "<url>\n";
                 $xml .= "<loc>".get_option('siteurl')."</loc>\n";
                 $xml .= "<lastmod>{$currnetTime}</lastmod>\n";
                 $xml .= "<changefreq>daily</changefreq>\n";
                 $xml .= "<priority>1.0</priority>\n";
                 $xml .= "</url>\n";
                 $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
-	         }
-	         foreach($article2 as $key=>$val){
-	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date'])){
-	              
-	                $xml .= "<url>\n";
-	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
-	                $xml .= "<changefreq>monthly</changefreq>\n";
-	                $xml .= "<priority>0.7</priority>\n";
-	                $xml .= "</url>\n";
-	            }else{
-	               
-	                $xml .= "<url>\n";
-	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
-	                $xml .= "<changefreq>monthly</changefreq>\n";
-	                $xml .= "<priority>0.5</priority>\n";
-	                $xml .= "</url>\n";
-	              
-	            } 
-	            $html .="<li>".$val['post_date']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
-	           
-	        }
-	        $xml .='</urlset>';
-	        $html .="</ol>\n</body>\n</html>";
-	        if($i>1){
-	        	$j= $i-1;
-	        	file_put_contents('../sitemap'.$j.'.xml',$xml);
-	        	file_put_contents('../sitemap'.$j.'.html',$html);
-	        }else{
-	        	file_put_contents('../sitemap.xml',$xml);
-	        
-	        	file_put_contents('../sitemap.html',$html);
-	        }
-	        
+           }
+        if(!$article && !$tag && !$pages){
+              
+        }else{
+            if($article){
+            
+    	        
+    	        foreach($article as $key=>$val){
+    	           
+    	                $level1 = $sitemap['level1']/100;
+    	                $xml .= "<url>\n";
+    	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
+    	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
+    	                $xml .= "<changefreq>{$sitemap['post_time']}</changefreq>\n";
+    	                $xml .= "<priority>{$level1}</priority>\n";
+    	                $xml .= "</url>\n";
+    	            $html .="<li>".$val['post_date']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
+    	           
+    	        }
+            }
+            if($pages){
+            
+    	        
+    	        foreach($pages as $key=>$val){
+    	           
+    	                $level2 = $sitemap['level2']/100;
+    	                $xml .= "<url>\n";
+    	                $xml .= "<loc>".get_page_link($val["ID"])."</loc>\n";
+    	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
+    	                $xml .= "<changefreq>{$sitemap['page_time']}</changefreq>\n";
+    	                $xml .= "<priority>{$level2}</priority>\n";
+    	                $xml .= "</url>\n";
+    	            $html .="<li>".$val['post_date']."<a href='".get_page_link($val["ID"])."'>{$val['post_title']}:".get_page_link($val["ID"])."</a></li>\n";
+    	           
+    	        }
+            }
+            if($tag){
+                foreach($tag as $key=>$val){
+    	           
+    	                $level3 = $sitemap['level3']/100;
+    	                $xml .= "<url>\n";
+    	                $xml .= "<loc>".get_tag_link($val["term_id"])."</loc>\n";
+    	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
+    	                $xml .= "<changefreq>{$sitemap['page_time']}</changefreq>\n";
+    	                $xml .= "<priority>{$level3}</priority>\n";
+    	                $xml .= "</url>\n";
+    	            $html .="<li><a href='".get_tag_link($val["term_id"])."'>{$val['name']}:".get_tag_link($val["term_id"])."</a></li>\n";
+    	           
+    	        }
+            }
+    	        $xml .='</urlset>';
+    	        $html .="</ol>\n</body>\n</html>";
+    	        if($page>1){
+            		$page1 = $page-1;
+            		 file_put_contents('../sitemap'.$page1.'.xml',$xml);
+    	        	 file_put_contents('../sitemap'.$page1.'.html',$html);
+            		
+    	        }else{
+    	        	file_put_contents('../sitemap.xml',$xml);
+    	        	file_put_contents('../sitemap.html',$html);
+    	        }
+    	        update_option('seo_baidu_sitemap',$data);
+    	        baiduseo_sitemapsc_1(++$page);
         }
-	    update_option('seo_baidu_sitemap',$data);
-    }    
+    }
+           
+        
 }
 //sitamap自动生成
 function  baiduseo_sitemapsc($page=1){
@@ -292,45 +365,112 @@ function  baiduseo_sitemapsc($page=1){
         	 $data['sitemap_url'][] = get_option('siteurl'). '/sitemap.xml';
 	        $data['sitemap_htmlurl'][] = get_option('siteurl').'/sitemap.html';
         }
-        $start = 5000*($page-1);
-        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 5000',ARRAY_A);
-        
+        $start = 2000*($page-1);
+        if(($sitemap['type1']==1)&&($sitemap['type2']==1)&&($sitemap['type3']==1)){
+            $type = 7;
+        }elseif(($sitemap['type2']==1)&&($sitemap['type3']==1)){
+            $type = 6;
+        }elseif(($sitemap['type1']==1)&&($sitemap['type3']==1)){
+             $type = 5;
+        }elseif(($sitemap['type1']==1)&&($sitemap['type2']==1)){
+             $type = 4;
+        }elseif($sitemap['type3']==1){
+             $type = 3;
+        }elseif($sitemap['type2']==1){
+             $type = 2;
+        }elseif($sitemap['type1']==1){
+             $type = 1;
+        }
+        switch($type){
+            case 1:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 2:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 3:
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 4:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $pages  = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 5:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 6:
+                $pages = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                 $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            case 7:
+                $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="post" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $pages = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where post_status="publish" and post_type="page" order by post_date desc limit '.$start.', 2000',ARRAY_A);
+                $tag = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag"  limit '.$start.', 2000',ARRAY_A);
+                break;
+            
+        }
+        $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+         $xml .= "<urlset>\n";
+           $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
+           if($page==1){
+        		$xml .= "<url>\n";
+                $xml .= "<loc>".get_option('siteurl')."</loc>\n";
+                $xml .= "<lastmod>{$currnetTime}</lastmod>\n";
+                $xml .= "<changefreq>daily</changefreq>\n";
+                $xml .= "<priority>1.0</priority>\n";
+                $xml .= "</url>\n";
+                $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
+           }
+        if(!$article && !$tag && !$pages){
+            echo json_encode(['msg'=>0]);exit;  
+        }
         if($article){
         
-	        $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
-	         $xml .= "<urlset>\n";
-	           $html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n</head>\n<body>\n<ol>";
-	           if($page==1){
-	        		$xml .= "<url>\n";
-	                $xml .= "<loc>".get_option('siteurl')."</loc>\n";
-	                $xml .= "<lastmod>{$currnetTime}</lastmod>\n";
-	                $xml .= "<changefreq>daily</changefreq>\n";
-	                $xml .= "<priority>1.0</priority>\n";
-	                $xml .= "</url>\n";
-	                $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
-	           }
+	        
 	        foreach($article as $key=>$val){
-	            if(strtotime(date('Y-m-d 00:00:00'))<strtotime($val['post_date'])){
-	              
+	           
+	                $level1 = $sitemap['level1']/100;
 	                $xml .= "<url>\n";
 	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
 	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
-	                $xml .= "<changefreq>monthly</changefreq>\n";
-	                $xml .= "<priority>0.7</priority>\n";
+	                $xml .= "<changefreq>{$sitemap['post_time']}</changefreq>\n";
+	                $xml .= "<priority>{$level1}</priority>\n";
 	                $xml .= "</url>\n";
-	            }else{
-	               
-	                $xml .= "<url>\n";
-	                $xml .= "<loc>".get_permalink($val["ID"])."</loc>\n";
-	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
-	                $xml .= "<changefreq>monthly</changefreq>\n";
-	                $xml .= "<priority>0.5</priority>\n";
-	                $xml .= "</url>\n";
-	              
-	            } 
 	            $html .="<li>".$val['post_date']."<a href='".get_permalink($val["ID"])."'>{$val['post_title']}:".get_permalink($val["ID"])."</a></li>\n";
 	           
 	        }
+        }
+        if($pages){
+        
+	        
+	        foreach($pages as $key=>$val){
+	           
+	                $level2 = $sitemap['level2']/100;
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_page_link($val["ID"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
+	                $xml .= "<changefreq>{$sitemap['page_time']}</changefreq>\n";
+	                $xml .= "<priority>{$level2}</priority>\n";
+	                $xml .= "</url>\n";
+	            $html .="<li>".$val['post_date']."<a href='".get_page_link($val["ID"])."'>{$val['post_title']}:".get_page_link($val["ID"])."</a></li>\n";
+	           
+	        }
+        }
+        if($tag){
+            foreach($tag as $key=>$val){
+	           
+	                $level3 = $sitemap['level3']/100;
+	                $xml .= "<url>\n";
+	                $xml .= "<loc>".get_tag_link($val["term_id"])."</loc>\n";
+	                $xml .= "<lastmod>{$val['post_date']}</lastmod>\n";
+	                $xml .= "<changefreq>{$sitemap['page_time']}</changefreq>\n";
+	                $xml .= "<priority>{$level3}</priority>\n";
+	                $xml .= "</url>\n";
+	            $html .="<li><a href='".get_tag_link($val["term_id"])."'>{$val['name']}:".get_tag_link($val["term_id"])."</a></li>\n";
+	           
+	        }
+        }
 	        $xml .='</urlset>';
 	        $html .="</ol>\n</body>\n</html>";
 	        if($page>1){
@@ -347,10 +487,6 @@ function  baiduseo_sitemapsc($page=1){
         }else{
         	echo json_encode(['msg'=>0]);exit;  
         }
-    }else{
-    	echo json_encode(['msg'=>0]);exit;
-    }
-  
    
 }
 
@@ -798,7 +934,7 @@ function baiduseo_zhizhu($type){
 	if (strpos($type, 'bingbot') !== false){
 		$data_array['name'] ='必应';
 	}
-	if (strpos($type, 'bytespider;bytespider@bytedance.com') !== false){
+	if (strpos($type, 'bytespider') !== false){
 		$data_array['name'] ='头条';
 	}
 	if(isset($data_array['name'])){
@@ -1160,42 +1296,58 @@ function BaiduSEO_post(){
             			case 5: 
             				
     						$sitemap = get_option('seo_baidu_sitemap');
-    						if(isset($data['close'])){  
-    							if(is_array($sitemap)){
-    								$seo_baidu_sitemap =$sitemap;
-    							}
-    							if(isset($data['open'])){
-    							    if($pay){
-    					                if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
-    								        $seo_baidu_sitemap['open'] =1;
-    					                }else{
-    					                    echo json_encode(['msg'=>3]);exit; 
-    					                }
-    							    }else{
-    							        echo json_encode(['msg'=>3]);exit; 
-    							    }
-    							}else{
-    								$seo_baidu_sitemap['open'] =0;
-    							}
-    							
-    				            $seo_baidu_sitemap['site_auto'] = 1;
-    				            if($sitemap){
-    					            update_option('seo_baidu_sitemap',$seo_baidu_sitemap);
-    					        }else{
-    					            add_option('seo_baidu_sitemap',$seo_baidu_sitemap);     
-    					        }
-    				           	 	  	      		 	 	 	
-    						}else{    		  				    		  	   
-    				            $seo_baidu_sitemap['site_auto'] = 0;
-    				            if($sitemap){
-    					            update_option('seo_baidu_sitemap',$seo_baidu_sitemap);
-    					        }else{
-    					            add_option('seo_baidu_sitemap',$seo_baidu_sitemap);     
-    					        }		 	     	 			 	 
-    						}     
+    						if($pay){
+				                if($pay['msg']==1 && $pay['url']== md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+							        
+				                }else{
+				                    echo json_encode(['msg'=>3]);exit; 
+				                }
+						    }else{
+						        echo json_encode(['msg'=>3]);exit; 
+						    }
+						    if($sitemap){
+						        $seo_baidu_sitemap = $sitemap;
+						    }else{
+						        $seo_baidu_sitemap = [];
+						    }
     						
+    						if(isset($data['close'])){  
+    							$seo_baidu_sitemap['site_auto'] =1;
+    						}else{
+    						    $seo_baidu_sitemap['site_auto'] = 0;
+    						}
+    						if(isset($data['open'])){
+    						    $seo_baidu_sitemap['open'] =1;  
+    						}else{
+								$seo_baidu_sitemap['open'] =0;
+							}
+							$seo_baidu_sitemap['post_time'] = sanitize_text_field($data['post_time']);
+							$seo_baidu_sitemap['page_time'] = sanitize_text_field($data['page_time']);
+							$seo_baidu_sitemap['tag_time'] = sanitize_text_field($data['tag_time']);
+							$seo_baidu_sitemap['level1'] = sanitize_text_field($data['level1']);
+							$seo_baidu_sitemap['level2'] = sanitize_text_field($data['level2']);
+							$seo_baidu_sitemap['level3'] = sanitize_text_field($data['level3']);
+							if(isset($data['type1'])){
+    						    $seo_baidu_sitemap['type1'] =1;  
+    						}else{
+								$seo_baidu_sitemap['type1'] =0;
+							}
+							if(isset($data['type2'])){
+    						    $seo_baidu_sitemap['type2'] =1;  
+    						}else{
+								$seo_baidu_sitemap['type2'] =0;
+							}
+							if(isset($data['type3'])){
+    						    $seo_baidu_sitemap['type3'] =1;  
+    						}else{
+								$seo_baidu_sitemap['type3'] =0;
+							}
+				            if($sitemap){
+					            update_option('seo_baidu_sitemap',$seo_baidu_sitemap);
+					        }else{
+					            add_option('seo_baidu_sitemap',$seo_baidu_sitemap);     
+					        }
     				        baiduseo_sitemapsc((int)($data['page']));exit; 
-		 	      	  	    
             				break;    						 	       			  
             			case 6: 
             		
@@ -2047,6 +2199,73 @@ function BaiduSEO_post(){
             	                echo json_encode(['msg'=>0]);exit;
             	            }
             	            break;
+            	       case 28:
+            	           if(!$pay){
+            					echo json_encode(['msg'=>3]);exit; 
+            				}
+                            if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            			
+            				$content = explode("\n",sanitize_textarea_field($data['content']));
+            				
+            				if($pay['msg']==1 && $pay['url']= md5($_SERVER['SERVER_NAME'].BAIDUSEO_SALT)){
+            				}else{
+            					echo json_encode(['msg'=>3]);exit;	
+            				}
+            				
+            				
+            				if($content){
+            				    if(!$pay){
+                					echo json_encode(['msg'=>3]);exit; 
+                				}
+                			
+            				    foreach($content as $key=>$val){
+            				        $tag = explode(',',$val);
+            				        
+            				        if(isset($tag[1])){
+            				            $res = $wpdb->insert($wpdb->prefix."terms",['name'=>$tag[0],'tag_link'=>$tag[1]]);
+            				        }else{
+            				           $terms = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="post_tag" and a.name="'.$tag[0].'" ',ARRAY_A);
+            				           if(!$terms){
+            				                $res = $wpdb->insert($wpdb->prefix."terms",['name'=>$tag[0]]);
+            				           }
+            				        }
+                	                if($res){ 
+                	                    if(!isset($tag[1])){
+                    	                	$id = $wpdb->insert_id;
+                    	                	$wpdb->update($wpdb->prefix . 'terms',['slug'=>$id],['term_id'=>$id]);
+                    	                	$wpdb->insert($wpdb->prefix."term_taxonomy",['term_id'=>$id,'taxonomy'=>'post_tag']);
+                    	                
+                                    		$id_1 = $wpdb->insert_id;
+                    	                	$baiduseo_tag_manage = get_option('baiduseo_tag_manage');
+                                        	if($baiduseo_tag_manage){
+                                        	    
+                                        	    if(isset($baiduseo_tag_manage['auto']) && $baiduseo_tag_manage['auto']){
+                                        	        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit 10000',ARRAY_A);
+                                        	        $article = $wpdb->get_results('select * from '.$wpdb->prefix . 'posts where  post_status="publish" and post_type="post" order by ID desc limit 10000',ARRAY_A);
+                                        
+                                                	foreach($article as $k=>$v){
+                                                		if(preg_match('{(?!((<.*?)|(<a.*?)))('.BaiduSEO_preg($tag[0]).')(?!(([^<>]*?)>)|([^>]*?<\/a>))}i',$v['post_content'],$matches))
+                                	                	{
+                                	                		$wpdb->insert($wpdb->prefix."term_relationships",['object_id'=>$v['ID'],'term_taxonomy_id'=>$id_1]);	
+                                	                		$term_taxonomy = $wpdb->get_results('select * from '.$wpdb->prefix . 'term_taxonomy where  term_taxonomy_id='.$id_1 ,ARRAY_A);
+                                        	                		
+                                        	                $count = $term_taxonomy[0]['count']+1;
+                                        	                $res = $wpdb->update($wpdb->prefix . 'term_taxonomy',['count'=>$count],['term_taxonomy_id'=>$id_1]);
+                                	                	}
+                                                	}
+                                        	    }
+                                        	}
+                    	                }
+                	                }   	
+            				    }
+            				    echo json_encode(['msg'=>1]);exit;
+            				}
+            				
+            				echo json_encode(['msg'=>0]);exit; 
+            	           break;
             			
             		}
         	    }
@@ -2144,3 +2363,5 @@ function baiduseo_request($query_vars) {
 
 	return $query_vars;
 }
+
+    

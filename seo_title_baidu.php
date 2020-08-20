@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、category隐藏、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.2.3
+Version: 0.2.4
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -10,8 +10,6 @@ Author URI: https://www.seohnzz.com
 if(!defined('ABSPATH'))exit;
 // 声明全局变量$wpdb 和 数据表名常量
 global $wpdb;
-
-
 if(function_exists('set_time_limit')){
 set_time_limit(0);
 }
@@ -255,7 +253,10 @@ add_action( 'admin_enqueue_scripts', 'baiduseo_enqueue' );
 function baiduseo_enqueue($hook){
     if( 'toplevel_page_baiduseo' != $hook ) return;
     wp_enqueue_style( 'layui',  plugin_dir_url( __FILE__ ). 'layui/css/layui.css',false,'','all');
+    wp_enqueue_style( 'new',  plugin_dir_url( __FILE__ ). 'css/new.css',false,'','all');
+    wp_enqueue_style( 'animate',  plugin_dir_url( __FILE__ ). 'css/animate.css',false,'','all');
     wp_enqueue_script( 'script', plugin_dir_url( __FILE__ ).'layui/layui.js', '', '', false);
+    wp_enqueue_script( 'echarts', plugin_dir_url( __FILE__ ).'layui/echarts.min.js', '', '', false);
 }
 }else{
     if($_POST){
@@ -276,89 +277,164 @@ function baiduseo_addpages() {
 	
 	function baiduseo_toplevelpage() {
 		global $wpdb;
-		//初始化seo首页
-		$seo = get_option('seo_init');
-		if(!$seo || (!is_array($seo))){
-			$seo =['keywords'=>'','description'=>''];
+        if(isset($_GET['book'])){
+		    $book = (int)$_GET['book'];
+        }else{
+            $book=0;
+        }
+		switch($book){
+			case 0:
+			    
+				require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';
+				break;
+			case 1:
+			    //初始化seo首页
+        		$seo = get_option('seo_init');
+        		if(!$seo || (!is_array($seo))){
+        			$seo =['keywords'=>'','description'=>''];
+        		}
+        		$cate = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="category"',ARRAY_A);
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html.php';
+				break;
+			case 2:
+			    //初始化百度站长
+        		$seo_baidu_xzh = get_option('seo_baidu_xzh');
+        		if(!$seo_baidu_xzh || (!is_array($seo_baidu_xzh))){
+        			$seo_baidu_xzh = ['zz_url'=>'','tokens'=>'','js_zd'=>'','auto'=>0];
+        		}
+        			//初始化批量提交数据
+            	$zz_baidu = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=3',ARRAY_A);
+            	$zz_baidu = count($zz_baidu);
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html2.php';
+				break;
+			case 3:
+			    $zz_yjts = get_option('seo_baidu_zz_yjts');
+            	if(!is_array($zz_yjts)){
+            	    $zz_yjts = [];
+            	}
+        	    $zz_yjts['time'] = isset($zz_yjts['time'])?$zz_yjts['time']:'暂未推送';
+        	    $zz_yjts['zz_tsts'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
+            	$zz_yjts['zz_kts'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html3.php';
+				break;
+			case 4:
+			    	//快速收录
+            	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
+        		$art = [];       	 		         	 		
+        		foreach($article as $key=>$val){      		 	      	  	 		 
+        			$art[$key]['id']=$val['id'];         	        		  	 
+        			$art[$key]['title'] = get_post($val['post_id'])->post_title;	 			  	    				    
+        			$art[$key]['time']=$val['time'];       			        	   		
+        			$art[$key]['link']=$val['link'];
+        			$art[$key]['status']=	'已推送';     	     	      			 		
+        		} 
+        		$baiduseo_day_ts = get_option('baiduseo_day_ts');
+        		if(!$baiduseo_day_ts || (!is_array($baiduseo_day_ts))){
+        			$baiduseo_day_ts = [];
+        		}
+                $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
+                $baiduseo_dayts_num = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A));
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html4.php';
+				break;
+			case 5:
+			   
+			    //初始化sitemap
+        		$sitemap = get_option('seo_baidu_sitemap');
+        		
+        		if(!$sitemap || (!is_array($sitemap))){
+        			$sitemap = ['site_auto'=>0];
+        		}
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html5.php';
+				break;
+			case 6:
+			    //初始化robot
+        		$robot = get_option('seo_robots_sc');
+        		if(!$robot || (!is_array($robot))){
+        			$robot =[];
+        		}
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html6.php';
+				break;
+			case 7:
+			    //初始化alt属性
+		        $alt = get_option('seo_alt_auto');
+		        	//Tag
+        		$Tag_manage = get_option('baiduseo_tag_manage');
+        			
+        		if(!$Tag_manage || (!is_array($Tag_manage))){
+        			$Tag_manage =[
+        			
+        				'open'=>0,
+        				'bold'=>0,
+        				'color'=>'',
+        				'auto'=>0
+        			] ;
+        		}
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html7.php';
+				break;
+			case 8:
+			    // 初始化301和404
+        		$seo_301_404_url = get_option('seo_301_404_url');
+        		if(!$seo_301_404_url || (!is_array($seo_301_404_url))){
+        			$seo_301_404_url = ['301_url'=>'','404_url'=>''];
+        		}
+        		$category = get_option('baiduseo_category');
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html8.php';
+				break;
+			case 9:
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html9.php';
+				break;
+			case 10:
+			    $tzs = get_option('timezone_string'); 
+				//设置时区
+				$tzobj = timezone_open($tzs); 
+				date_default_timezone_set($tzs);
+				//获取当前时间
+				$sta= strtotime(date('Y-m-d'));
+			    $end =$sta+24*3600;
+			    
+			    $baidu = [];
+			    $guge = [];
+			    $a360 = [];
+			    $sougou = [];
+			    $biying = [];
+			    $shenma = [];
+			    $toutiao = [];
+			    for($i=0;$i<7;$i++){
+			        $sta1 = $sta-$i*24*3600;
+			        $end1 = $end-$i*24*3600;
+			        $where = "unix_timestamp(time) >$sta1 and unix_timestamp(time)<$end1";
+			        $baidu[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="百度" ',ARRAY_A);
+			        $guge[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="谷歌" ',ARRAY_A);
+			        $a360[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="360" ',ARRAY_A);
+			        $sougou[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="搜狗" ',ARRAY_A);
+			        $biying[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="必应" ',ARRAY_A);
+			        $shenma[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="神马" ',ARRAY_A);
+			        $toutiao[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="头条" ',ARRAY_A);
+			    }
+			    $baidu = implode(',',$baidu);
+			    $guge = implode(',',$guge);
+			    $a360 = implode(',',$a360);
+			    $sougou = implode(',',$sougou);
+			    $biying = implode(',',$biying);
+			    $shenma = implode(',',$shenma);
+			    $toutiao = implode(',',$toutiao);
+			    $zhizhu = get_option('baiduseo_zhizhu');
+			    
+			    
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html10.php';
+				break;
+			case 11:
+			    $silian = get_option('seo_baidu_silian');
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html11.php';
+				break;
+			case 12:
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html12.php';
+				break;
+			case 13:
+				require plugin_dir_path( __FILE__ ) . 'seo_title_index_html13.php';
+				break;
 		}
-		//初始化百度站长
-		$seo_baidu_xzh = get_option('seo_baidu_xzh');
-		if(!$seo_baidu_xzh || (!is_array($seo_baidu_xzh))){
-			$seo_baidu_xzh = ['zz_url'=>'','tokens'=>'','js_zd'=>'','auto'=>0];
-		}
-		//初始化sitemap
-		$sitemap = get_option('seo_baidu_sitemap');
-		
-		if(!$sitemap || (!is_array($sitemap))){
-			$sitemap = ['site_auto'=>0];
-		}
-		//初始化robot
-		$robot = get_option('seo_robots_sc');
-		if(!$robot || (!is_array($robot))){
-			$robot =[];
-		}
-		//初始化alt属性
-		$alt = get_option('seo_alt_auto');
-		// 初始化301和404
-		$seo_301_404_url = get_option('seo_301_404_url');
-		if(!$seo_301_404_url || (!is_array($robot))){
-			$seo_301_404_url = ['301_url'=>'','404_url'=>''];
-		}
-		//初始化批量提交数据
-    	$zz_baidu = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=3',ARRAY_A);
-    	$zz_baidu = count($zz_baidu);
-    	$zz_yjts = get_option('seo_baidu_zz_yjts');
-    	if(!is_array($zz_yjts)){
-    	    $zz_yjts = [];
-    	}
-	    $zz_yjts['time'] = isset($zz_yjts['time'])?$zz_yjts['time']:'暂未推送';
-	    $zz_yjts['zz_tsts'] = isset($zz_yjts['zz_tsts'])?$zz_yjts['zz_tsts']:0;
-    	$zz_yjts['zz_kts'] = isset($zz_yjts['zz_kts'])?$zz_yjts['zz_kts']:'暂未推送';
-    	//快速收录
-    	$article = $wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A);  
-		$art = [];       	 		         	 		
-		foreach($article as $key=>$val){      		 	      	  	 		 
-			$art[$key]['id']=$val['id'];         	        		  	 
-			$art[$key]['title'] = get_post($val['post_id'])->post_title;	 			  	    				    
-			$art[$key]['time']=$val['time'];       			        	   		
-			$art[$key]['link']=$val['link'];
-			$art[$key]['status']=	'已推送';     	     	      			 		
-		} 
-		//zhizhu
-		$zhizhu = get_option('baiduseo_zhizhu');
-		$baidu = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="百度" group by type,address  ',ARRAY_A));
-		$guge = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="谷歌" group by type,address  ',ARRAY_A));
-		$l_360 = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="360" group by type,address  ',ARRAY_A));
-		$shenma = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="神马" group by type,address  ',ARRAY_A));
-		$biying = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="必应" group by type,address  ',ARRAY_A));
-		$toutiao = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="头条" group by type,address  ',ARRAY_A));
-		$sougou = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baiduseo_zhizhu where name="搜狗" group by type,address  ',ARRAY_A));
-		$total = $baidu+ $guge+ $l_360+$shenma+$biying+$toutiao+$sougou;
-		if($total==0){
-			$total =1;
-		}
-		//Tag
-		$Tag_manage = get_option('baiduseo_tag_manage');
-			
-		if(!$Tag_manage || (!is_array($Tag_manage))){
-			$Tag_manage =[
-			
-				'open'=>0,
-				'bold'=>0,
-				'color'=>'',
-				'auto'=>0
-			] ;
-		}
-		$baiduseo_day_ts = get_option('baiduseo_day_ts');
-		if(!$baiduseo_day_ts || (!is_array($baiduseo_day_ts))){
-			$baiduseo_day_ts = [];
-		}
-        $baiduseo_pltsdayts = get_option('baiduseo_pltsdayts');
-        $baiduseo_dayts_num = count($wpdb->get_results('select * from '.$wpdb->prefix . 'baidu_seo_day where type=1  ',ARRAY_A));
-        $silian = get_option('seo_baidu_silian');
-        $cate = $wpdb->get_results('select a.* from '.$wpdb->prefix . 'terms as a left join '.$wpdb->prefix . 'term_taxonomy as b on a.term_id=b.term_id   where b.taxonomy="category"',ARRAY_A);
-        $category = get_option('baiduseo_category');
-		require plugin_dir_path( __FILE__ ) . 'seo_title_baidu_html.php';	   
+			   
 	}
 }
 
