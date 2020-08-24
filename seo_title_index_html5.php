@@ -9,7 +9,9 @@
 	#wpwrap{
 		background-color:#fff;
 	}
-	
+	.layui-input-block{
+	    margin-left:30px;
+	}
   </style>
   <div id="divMain2">
   	<!--插件开始-->
@@ -68,7 +70,11 @@
 				    	?>
 
 				    </div>
-				    <span>如果开启当发布新文章时自动生成链接</span>
+				    <span style="margin-left:-78px;">开启自动后，每当发布文章就会自动更新sitemap。如果使用采集器会发生大负荷问题，建议采集器用户不要开启该选项，建议使用宝塔定时任务更新。</span>
+				  </div>
+				  <div class="layui-form-item layui-form-text">
+    				   <div class="layui-input-block wenti">计划任务URL：<input class="fuzhji neirong" type="text" value="<?php echo get_option('siteurl').'?BaiduSEO=1&sitemap=1&zhou=1'?>"><span onclick="copy(this)">点击复制</span></div>
+    					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" style="color:#01AAED;" >详细点击阅读</a></div>
 				  </div>
 				  <div class="wyykuang">
 				      <ul>

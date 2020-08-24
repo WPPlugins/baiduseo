@@ -84,7 +84,7 @@
 			    <div class="layui-form-item layui-form-text">
 				    <div class="layui-input-block">注：请在“百度站长”绑定信息后使用一键推送所有html(文章、目录、分页)页面</div>
 				    <div class="layui-input-block">最后一次批量推送时间：<?php echo $zz_yjts['time'];?> 推送条数：<?php echo $zz_yjts['zz_tsts'];?>条，剩余配额：<?php echo $zz_yjts['zz_kts'];?>条</div>
-				   <div class="layui-input-block wenti">计划任务URL：<input class="fuzhji neirong" type="text" value="<?php echo get_option('siteurl').'?BaiduSEO=1&dayts=1&zhou=1'?>"><span onclick="copy(this)">点击复制</span></div>
+				   <div class="layui-input-block wenti">计划任务URL：<input class="fuzhji neirong" type="text" value="<?php echo get_option('siteurl').'?BaiduSEO=1&zz=1&zhou=1'?>"><span onclick="copy(this)">点击复制</span></div>
 					<div class="layui-input-block">计划任务需要配合宝塔定时触发：<a href="https://www.seohnzz.com/archives/135.html" target="_blank" style="color:#01AAED;" >详细点击阅读</a></div>
 
 				  </div>

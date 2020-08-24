@@ -157,7 +157,7 @@ function  baiduseo_articlepublish($post_ID){
     
     $sitemap = get_option('seo_baidu_sitemap');
     if(isset($sitemap['open']) && ($sitemap['open']==1)){
-    	baiduseo_sitemapsc_1();
+    	baiduseo_sitemapsc_1(1);
     }
     //自动关联标签
     $baiduseo_tag_manage = get_option('baiduseo_tag_manage');
@@ -188,8 +188,11 @@ function  baiduseo_articlepublish($post_ID){
     }
 }
 //文章生成是sitemap自动生成
-function baiduseo_sitemapsc_1($page=1){
+function baiduseo_sitemapsc_1($page=1,$plan=0){
 	global $wpdb;
+	global $wp_rewrite;
+    $wp_rewrite = new wp_rewrite();
+	
       //sitemap生成
     $sitemap = get_option('seo_baidu_sitemap');
     
@@ -271,6 +274,9 @@ function baiduseo_sitemapsc_1($page=1){
                 $xml .= "</url>\n";
                 $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
            }
+        $article = isset($article)?$article:[];
+        $tag = isset($tag)?$tag:[];
+        $pages = isset($pages)?$pages:[];
         if(!$article && !$tag && !$pages){
               
         }else{
@@ -290,6 +296,7 @@ function baiduseo_sitemapsc_1($page=1){
     	           
     	        }
             }
+            
             if($pages){
             
     	        
@@ -306,6 +313,7 @@ function baiduseo_sitemapsc_1($page=1){
     	           
     	        }
             }
+            
             if($tag){
                 foreach($tag as $key=>$val){
     	           
@@ -324,14 +332,27 @@ function baiduseo_sitemapsc_1($page=1){
     	        $html .="</ol>\n</body>\n</html>";
     	        if($page>1){
             		$page1 = $page-1;
-            		 file_put_contents('../sitemap'.$page1.'.xml',$xml);
-    	        	 file_put_contents('../sitemap'.$page1.'.html',$html);
+            		if($plan){
+            		    file_put_contents('./sitemap'.$page1.'.xml',$xml);
+    	        	    file_put_contents('./sitemap'.$page1.'.html',$html);
+            		}else{
+            		    file_put_contents('../sitemap'.$page1.'.xml',$xml);
+    	        	    file_put_contents('../sitemap'.$page1.'.html',$html);
+            		}
+            		 
             		
     	        }else{
-    	        	file_put_contents('../sitemap.xml',$xml);
-    	        	file_put_contents('../sitemap.html',$html);
+    	            if($plan){
+    	                file_put_contents('./sitemap.xml',$xml);
+    	        	    file_put_contents('./sitemap.html',$html);
+    	            }else{
+    	                file_put_contents('../sitemap.xml',$xml);
+    	        	    file_put_contents('../sitemap.html',$html);
+    	            }
+    	        	
     	        }
     	        update_option('seo_baidu_sitemap',$data);
+    	        
     	        baiduseo_sitemapsc_1(++$page);
         }
     }
@@ -422,6 +443,9 @@ function  baiduseo_sitemapsc($page=1){
                 $xml .= "</url>\n";
                 $html .="<li>".$currnetTime."<a href='".get_option('siteurl')."'>首页:".get_option('siteurl')."</a></li>\n";
            }
+        $article = isset($article)?$article:[];
+        $tag = isset($tag)?$tag:[];
+        $pages = isset($pages)?$pages:[];
         if(!$article && !$tag && !$pages){
             echo json_encode(['msg'=>0]);exit;  
         }
@@ -1063,6 +1087,9 @@ function BaiduSEO_plan_renwu(){
     		echo '授权功能，请授权后使用';exit;
     	}
 	    baiduseo_siliansc(1);
+	}elseif(isset($_GET['sitemap']) && $_GET['sitemap']){
+	    
+	    baiduseo_sitemapsc_1(1,1);
 	}
 }
 //关键词排名

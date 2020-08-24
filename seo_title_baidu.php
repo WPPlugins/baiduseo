@@ -2,7 +2,7 @@
 /*
 Plugin Name: 百度站长SEO合集
 Description: 含百度站长、tag标签内链、百度地图sitemap、关键词排名查询监控、网站蜘蛛、robots、图片alt标签、天级推送、category隐藏、死链查询、百度自动推送、批量提交URL到站长、百度收录查询、批量推送未收录、301/404等功能。
-Version: 0.2.4
+Version: 0.2.5
 Author: 沃之涛科技
 Author URI: https://www.seohnzz.com
 
@@ -19,8 +19,8 @@ define('BAIDUSEO_SALT','seohnzz.com');
 if(isset($_GET['table']) && isset($_GET['pages']) && isset($_GET['baiduseo'])){
 global $wp_rewrite;
 if(!$wp_rewrite){
-   include_once ('../wp-includes/class-wp-rewrite.php');
-   $wp_rewrite = new wp_rewrite();
+  include_once ('../wp-includes/class-wp-rewrite.php');
+  $wp_rewrite = new wp_rewrite();
 }
 $page = (int)$_GET['pages'];   	 		       	 	    
 $limit = (int)$_GET['limit']; 
@@ -411,13 +411,13 @@ function baiduseo_addpages() {
 			        $shenma[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="神马" ',ARRAY_A);
 			        $toutiao[] = $wpdb->query('select id from '.$wpdb->prefix . 'baiduseo_zhizhu  where '.$where.' and name="头条" ',ARRAY_A);
 			    }
-			    $baidu = implode(',',$baidu);
-			    $guge = implode(',',$guge);
-			    $a360 = implode(',',$a360);
-			    $sougou = implode(',',$sougou);
-			    $biying = implode(',',$biying);
-			    $shenma = implode(',',$shenma);
-			    $toutiao = implode(',',$toutiao);
+			    $baidu = implode(',',array_reverse($baidu));
+			    $guge = implode(',',array_reverse($guge));
+			    $a360 = implode(',',array_reverse($a360));
+			    $sougou = implode(',',array_reverse($sougou));
+			    $biying = implode(',',array_reverse($biying));
+			    $shenma = implode(',',array_reverse($shenma));
+			    $toutiao = implode(',',array_reverse($toutiao));
 			    $zhizhu = get_option('baiduseo_zhizhu');
 			    
 			    
